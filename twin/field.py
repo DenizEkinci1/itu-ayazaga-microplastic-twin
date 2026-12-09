@@ -194,10 +194,15 @@ def stability_index(s: Scenario) -> float:
     and day indices are blended linearly."""
     if s.stability != AUTO:
         return _idx(s.stability)
+    return auto_stability_index(s.wind_ms, s.solar_w_m2, s.cloud_pct)
+
+
+def auto_stability_index(wind_ms: float, solar_w_m2: float, cloud_pct: float) -> float:
+    """Fractional Pasquill class from wind, shortwave radiation and cloud cover (also used by twin.ml)."""
     low = _node("field.stability")["solar_bin_centers_w_m2"]["value"][-1]
-    day = _day_index(s.wind_ms, max(s.solar_w_m2, low))
-    w = min(max(s.solar_w_m2 / low, 0.0), 1.0)
-    return (1 - w) * _night_index(s.wind_ms, s.cloud_pct) + w * day
+    day = _day_index(wind_ms, max(solar_w_m2, low))
+    w = min(max(solar_w_m2 / low, 0.0), 1.0)
+    return (1 - w) * _night_index(wind_ms, cloud_pct) + w * day
 
 
 def stability_class(s: Scenario) -> str:

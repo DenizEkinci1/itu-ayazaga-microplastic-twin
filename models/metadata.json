@@ -1,0 +1,79 @@
+{
+ "station": {
+  "id": "6b7a9840-1e13-4045-a79d-0f881c4852ad",
+  "ibb_code": "0134017",
+  "name": "Maslak",
+  "lat": 41.10007,
+  "lon": 29.0245,
+  "elevation_m": 70
+ },
+ "features": [
+  "temperature_2m",
+  "relative_humidity_2m",
+  "precipitation",
+  "wind_speed_10m",
+  "boundary_layer_height",
+  "shortwave_radiation",
+  "cloud_cover",
+  "wind_dir_sin",
+  "wind_dir_cos",
+  "stability_index",
+  "dry_days",
+  "traffic_vehicles",
+  "traffic_speed",
+  "is_public_holiday",
+  "hour",
+  "weekday",
+  "academic_term"
+ ],
+ "traffic_cell": {
+  "name": "south",
+  "geohash": "sxk9u3"
+ },
+ "categorical_features": [
+  "hour",
+  "weekday",
+  "academic_term"
+ ],
+ "academic_term_codes": {
+  "0": "lecture",
+  "1": "exam",
+  "2": "term_break",
+  "3": "summer"
+ },
+ "train_year": 2023,
+ "test_year": 2024,
+ "gbm_params": {
+  "learning_rate": 0.05,
+  "max_iter": 400,
+  "max_leaf_nodes": 31,
+  "min_samples_leaf": 40,
+  "l2_regularization": 1.0,
+  "early_stopping": false,
+  "random_state": 20230101
+ },
+ "sklearn_version": "1.9.1",
+ "models": {
+  "PM10": {
+   "file": "maslak_pm10_gradient_boosting.joblib",
+   "sha256": "2ef36fc6799f5b821738f3a8811ae5146f6a92c63f307f5924285eb22c45fa83",
+   "test_metrics": {
+    "r2": 0.14483109628924795,
+    "rmse": 23.227763525135295,
+    "mae": 14.043985876187296,
+    "n": 7924
+   }
+  },
+  "NO2": {
+   "file": "maslak_no2_gradient_boosting.joblib",
+   "sha256": "ae806f7173afba517ccadc8b5b25e40a29432a3299dc3856014322ade9371e26",
+   "test_metrics": {
+    "r2": 0.08573784198999002,
+    "rmse": 22.140561986358318,
+    "mae": 15.846442274438092,
+    "n": 8099
+   }
+  }
+ },
+ "warning": "Pickled scikit-learn models: load only from a trusted source, with the same scikit-learn version."
+}

@@ -48,7 +48,7 @@ def test_no_magic_numbers_in_code():
     """Model constants live only in params.yaml; code may only contain structural values such as 0/1/2 and
     named module-level (UPPER_CASE) structural constants."""
     allowed = {0, 1, 2, 5, 360, 86400, 6_371_000}
-    presentation_only = {"plots.py", "video.py"}   # visual layout values such as figure size/font are not model constants
+    presentation_only = {"plots.py", "video.py", "ml_plots.py"}   # visual layout values such as figure size/font are not model constants
     offenders = []
     for f in (ROOT / "twin").glob("*.py"):
         if f.name in presentation_only:

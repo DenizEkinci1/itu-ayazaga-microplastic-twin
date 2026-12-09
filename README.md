@@ -1,9 +1,10 @@
 # Ayazağa Microplastic Twin
 
-A physics-based, literature-parameterised digital twin of airborne microplastics (≥10–20 µm) at the İTÜ Ayazağa campus (Istanbul Technical University), Istanbul. The repository has two parts:
+A physics-based, literature-parameterised digital twin of airborne microplastics (≥10–20 µm) at the İTÜ Ayazağa campus (Istanbul Technical University), Istanbul. The repository has three parts:
 
 1. **Synthetic 2025 dataset.** 9 sampling points, 4-hour blocks, April–June and October–December 2025. Details: [`DATA_CARD.md`](DATA_CARD.md); sources: [`LITERATURE.md`](LITERATURE.md).
 2. **Scenario interface.** An airborne-microplastic field over a 3-D model of Ayazağa that updates as parameter sliders move. Equations, sources and the measurement design: [`PARAMETERS.md`](PARAMETERS.md); literature gaps: [`GAP_ANALYSIS.md`](GAP_ANALYSIS.md).
+3. **Maslak PM10 / NO2 model.** A gradient-boosting model trained on real 2023 station data and tested on 2024, used to check the wind and stability response of the physical model. Details: [`MODEL_CARD.md`](MODEL_CARD.md).
 
 > **No microplastic value in this repository is a measurement.** Values in the interface are model estimates: testable hypotheses to be checked against field measurements (see [`PARAMETERS.md`](PARAMETERS.md) for the validation design).
 
@@ -60,6 +61,20 @@ uv run python -m twin.app
   - The point list is saved to `output/ui_points.json` and loaded on the next start. Use `--points-file` for another file.
   - Source contributions: main-road tyre wear, campus vehicles, road dust, people, pond, background.
 
+## Maslak PM10 / NO2 model (real data)
+
+A separate, data-driven model trained on **real** hourly measurements from the İBB Maslak air-quality station (≈0.55 km south of the campus). It is not connected to the interface.
+
+```bash
+uv run python -m twin.ml
+```
+
+- Downloads and caches the inputs on first run (`uv run python -m twin.ml_data`): İBB hourly PM10/NO2 2023–2024, ERA5 meteorology (Open-Meteo), İBB hourly traffic, public holidays and the İTÜ academic calendar.
+- Trains on 2023 and tests on 2024: a climatology baseline, a ridge-regression baseline and a gradient-boosting model, for PM10 (primary) and NO2 (traffic check). No lagged pollutant values are used.
+- Writes the trained models and their metadata (features, training period, sha256) to `models/`, and metrics, permutation importance, partial-dependence curves and the comparison with the physical field model to [`results/maslak_model/`](results/maslak_model/report.md).
+- **PM10 is a proxy for coarse airborne particles, not a microplastic measurement.** Data, features, results and limitations: [`MODEL_CARD.md`](MODEL_CARD.md).
+- The models are pickled scikit-learn objects: load them only from a trusted source and with the scikit-learn version in `models/metadata.json`.
+
 ## Tests
 
 ```bash
@@ -70,6 +85,7 @@ uv run pytest
 - `tests/test_field_layers.py`, `tests/test_field_model.py`: field model.
 - `tests/test_app.py`: interface state.
 - `tests/test_app_e2e.py`: real-browser test. Drives the local Google Chrome through playwright; no extra browser download is needed.
+- `tests/test_ml_data.py`, `tests/test_ml.py`: quality of the cached Maslak data; model time split, no leakage, determinism, and agreement between the committed models and the reported metrics.
 - `tests/test_language.py`: tracked text files are in English, except allowed proper names and source-side labels.
 
 ## Videos

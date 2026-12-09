@@ -19,6 +19,7 @@ dependencies = [
     "trame-vtk<2.11.9",
     "trame-vuetify>=3.2.6",
     "trame-pyvista>=0.1.1",
+    "scikit-learn>=1.9.1",
 ]
 
 [dependency-groups]
