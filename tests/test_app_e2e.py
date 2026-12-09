@@ -18,7 +18,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from twin import app, io
+from twin import app, background, io, params
 
 pw = pytest.importorskip("playwright.sync_api")
 
@@ -141,6 +141,29 @@ def test_slider_updates_view_and_readout(server, browser, artifacts):
     _record_proof(artifacts, "slider_1440", {"kpi_before": before, "kpi_after_speed_100": after,
                                              "view_mean_abs_pixel_diff": diff, "overflow_px": overflow,
                                              "console_errors": errors, "result": "PASS"})
+    page.close()
+
+
+def test_calibration_switch(server, browser, artifacts):
+    """Calibrated (default) shows the measured Maslak PM10 as the background source; switching it off returns to
+    the literature background and changes the readout; switching it on again restores the default."""
+    page, errors = _open(browser, server, VIEWPORTS[0])
+    card = page.locator(".calib-card")
+    assert f"Source: {background.SOURCE_MEASURED}\n" in card.inner_text() + "\n"
+    calibrated_bg = page.locator(".calib-bg").inner_text()
+    lit = params.get("microplastics.background")
+    page.locator(".calib-switch input").click()
+    page.wait_for_function("document.querySelector('.calib-card').innerText.includes('Literature parameters')",
+                           timeout=UI_TIMEOUT_MS)
+    literature_bg = page.locator(".calib-bg").inner_text()
+    page.locator(".calib-switch input").click()
+    page.wait_for_function(f"document.querySelector('.calib-bg').innerText === {json.dumps(calibrated_bg)}",
+                           timeout=UI_TIMEOUT_MS)
+    _record_proof(artifacts, "calibration_switch", {"calibrated_background": calibrated_bg,
+                                                    "literature_background": literature_bg,
+                                                    "console_errors": errors, "result": "PASS"})
+    assert literature_bg == f"{lit:.2f} MP/m³" and calibrated_bg != literature_bg
+    assert _app_errors(errors) == []
     page.close()
 
 

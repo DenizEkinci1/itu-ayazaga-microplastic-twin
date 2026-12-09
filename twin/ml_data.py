@@ -5,6 +5,7 @@
 - İBB Hourly Traffic Density Data Set: vehicle count and speed in the geohash cells of ml.traffic_cells (the station's
   own cell has no records; the cells that do are sxk9u3, sxk9ud, sxk9u9 and the Arı Gate cell sxk9u7).
 - Nager.Date: public holidays of 2023 (2024 is already cached for the 2025 dataset).
+- For the twin calibration (twin.calibration): the same air-quality and ERA5 series for the 2025 dataset period.
 
 Usage: uv run python -m twin.ml_data [--force]
 Monthly traffic files (≈120 MB each) are streamed and filtered; finished months are kept in data/cache/maslak_traffic/
@@ -37,6 +38,8 @@ AQ = DIR / "ibb_aq_maslak_2023_2024.csv"
 ERA5 = DIR / "era5_maslak_2023_2024.json"
 TRAFFIC = DIR / "ibb_traffic_maslak_2023_2024.csv"
 HOLIDAYS_2023 = DIR / "holidays_2023_TR.json"
+AQ_2025 = DIR / "ibb_aq_maslak_2025.csv"
+ERA5_2025 = DIR / "era5_maslak_2025.json"
 HOLIDAY_FILES = (HOLIDAYS_2023, HOLIDAYS_2024)
 TRAFFIC_PARTS = ROOT / "data" / "cache" / "maslak_traffic"
 NEWLINE = "\n"
@@ -47,6 +50,12 @@ TRAFFIC_HEADER = "DATE_TIME,GEOHASH,MINIMUM_SPEED,MAXIMUM_SPEED,AVERAGE_SPEED,NU
 
 def _span() -> tuple[pd.Timestamp, pd.Timestamp]:
     return pd.Timestamp(params.get("ml.start")), pd.Timestamp(params.get("ml.end"))
+
+
+def span_2025() -> tuple[pd.Timestamp, pd.Timestamp]:
+    """First and last day of the 2025 dataset periods (meta.periods)."""
+    periods = params.get("meta.periods")
+    return pd.Timestamp(periods[0]["start"]), pd.Timestamp(periods[-1]["end"])
 
 
 HTTP_CLIENT_ERROR, HTTP_SERVER_ERROR = 400, 500
@@ -74,10 +83,10 @@ def _get_json(url: str):
     raise AssertionError("unreachable")
 
 
-def fetch_aq() -> None:
+def fetch_aq(span: tuple[pd.Timestamp, pd.Timestamp] | None = None, path: Path = AQ) -> None:
     """Weekly requests (longer ranges return text instead of JSON); overlapping end hours are de-duplicated."""
     st = params.get("ml.station")
-    start, end = _span()
+    start, end = span or _span()
     end = end + pd.Timedelta(days=1)
     step = pd.Timedelta(days=params.get("ml.aq_chunk_days"))
     pollutants = params.get("ml.aq_pollutants")
@@ -95,13 +104,13 @@ def fetch_aq() -> None:
     df = pd.DataFrame(rows)
     df["time"] = pd.to_datetime(df["time"])
     df = df[(df["time"] >= start) & (df["time"] < end)].drop_duplicates("time").sort_values("time")
-    _write_atomic(AQ, df.to_csv(index=False, date_format="%Y-%m-%dT%H:%M:%S", lineterminator="\n"))
+    _write_atomic(path, df.to_csv(index=False, date_format="%Y-%m-%dT%H:%M:%S", lineterminator="\n"))
     print(f"  {len(df)} hourly records")
 
 
-def fetch_era5() -> None:
+def fetch_era5(span: tuple[pd.Timestamp, pd.Timestamp] | None = None, path: Path = ERA5) -> None:
     st = params.get("ml.station")
-    start, end = _span()
+    start, end = span or _span()
     start = start - pd.Timedelta(days=params.get("ml.era5_spinup_days"))
     q = urllib.parse.urlencode({
         "latitude": st["lat"], "longitude": st["lon"], "start_date": start.date(), "end_date": end.date(),
@@ -109,7 +118,7 @@ def fetch_era5() -> None:
         "wind_speed_unit": "ms",
         "timezone": params.get("meta.timezone"),
     })
-    _save(ERA5, _get_json(f"https://archive-api.open-meteo.com/v1/archive?{q}"))
+    _save(path, _get_json(f"https://archive-api.open-meteo.com/v1/archive?{q}"))
 
 
 def fetch_holidays_2023() -> None:
@@ -173,17 +182,18 @@ def fetch_traffic() -> None:
     _write_atomic(TRAFFIC, TRAFFIC_HEADER + "".join((parts / f"{m}.csv").read_text(encoding="utf-8") for m in urls))
 
 
-JOBS = {HOLIDAYS_2023: fetch_holidays_2023, ERA5: fetch_era5, AQ: fetch_aq, TRAFFIC: fetch_traffic}
+JOBS = {HOLIDAYS_2023: fetch_holidays_2023, ERA5: fetch_era5, AQ: fetch_aq, TRAFFIC: fetch_traffic,
+        ERA5_2025: lambda: fetch_era5(span_2025(), ERA5_2025), AQ_2025: lambda: fetch_aq(span_2025(), AQ_2025)}
 
 
 # --- loaders ----------------------------------------------------------------------------------------------
-def load_aq() -> pd.DataFrame:
+def load_aq(path: Path = AQ) -> pd.DataFrame:
     """Hourly concentrations indexed by local time (Europe/Istanbul, fixed UTC+3)."""
-    return pd.read_csv(AQ, parse_dates=["time"]).set_index("time")
+    return pd.read_csv(path, parse_dates=["time"]).set_index("time")
 
 
-def load_era5() -> pd.DataFrame:
-    h = json.loads(ERA5.read_text(encoding="utf-8"))["hourly"]
+def load_era5(path: Path = ERA5) -> pd.DataFrame:
+    h = json.loads(path.read_text(encoding="utf-8"))["hourly"]
     return pd.DataFrame(h).assign(time=lambda d: pd.to_datetime(d["time"])).set_index("time")
 
 

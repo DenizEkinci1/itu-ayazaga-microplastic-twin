@@ -255,6 +255,7 @@ people:
   pond_cold_factor: {value: 0.5, unit: factor, assumption: true, note: "Factor for temperatures outside the comfort range"}
 
 microplastics:
+  background_pm10_exponent: {value: 1.0, unit: "-", assumption: true, note: "Calibrated mode: the regional background is C_bg·(PM10/PM10_ref)^γ, following the coarse-particle level at the İBB Maslak station; γ = 1 is proportional. No co-located microplastic and PM10 measurements exist to fit γ, and PM10 episodes of mineral dust need not carry microplastics"}
   background: {value: 1.5, unit: MP/m³, source: "Outdoor urban level: Dris et al. 2017 (Paris, 0.3–1.5 fibres/m³), Chen et al. 2024 (Taipei, ≈6 MP/m³); ≥10–20 µm regime", note: "Regional background (no local sources)"}
   k_traffic: {value: 0.7, unit: MP/m³ (per coefficient unit), assumption: true, note: "Local contribution for traffic coefficient 1 at mean traffic; Arı Gate (5x) adds ≈3.5 MP/m³ → roadside total ≈5 MP/m³ (Özen & Mutuk 2025: highest at the main entrance; Brahney 2021: roads 84%)"}
   k_people: {value: 0.25, unit: MP/m³ (per coefficient unit), assumption: true, note: "Clothing fibres and dust raised by walking (Dris 2017: fibres dominate); activity peak = 1"}
@@ -473,6 +474,10 @@ field:
     assumption: true
     note: "Slider ranges cover the observed range of the 2025 block inputs (wind 0.16–8.5 m/s, RH 16–100%, campus vehicles ≤1086 vehicles/h, pollen ≤594 grains/m³) and literature upper bounds; if there is no rain record before 2025, dry days = slider maximum"
 
+  calibration:
+    stability_sensitivity: {value: 0.37, unit: "-", source: "Fitted by twin.calibration to the NO2 wind and stability response at the İBB Maslak station in 2023, validated on 2024 (models/twin_calibration.json, results/twin_calibration/report.md)", note: "1 = literature (Briggs urban σ with the SRDT/Turner class); below 1 every class moves towards neutral D: index_eff = D + s·(index − D). Used in calibrated mode only"}
+    background_pm10_ref_ug_m3: {value: 29.5, unit: µg/m³, source: "Mean measured hourly PM10 at the İBB Maslak station over calibration.pm10_ref_years (twin.calibration; models/twin_calibration.json)", note: "PM10 level at which the regional background equals microplastics.background"}
+
 ml:
   station:
     value: {id: "6b7a9840-1e13-4045-a79d-0f881c4852ad", ibb_code: "0134017", name: "Maslak", lat: 41.10007, lon: 29.02450, elevation_m: 70}
@@ -546,3 +551,21 @@ ml:
   phys_direction_bins: {value: 36, unit: count, assumption: true, note: "Wind-direction bins (10°) over which the field-model response is averaged, weighted by the observed test-year ERA5 direction frequency at the station; matches the partial-dependence average over observed directions"}
   response_ref_wind_ms: {value: 3.0, unit: m/s, assumption: true, note: "Reference wind for normalised response curves (close to the 2021–2025 mean of 3.6 m/s)"}
   response_ref_stability: {value: 3.0, unit: index, source: "Neutral class D = 3 (Pasquill)"}
+
+calibration:
+  scenario_features:
+    value: [wind_speed_10m, wind_dir_sin, wind_dir_cos, shortwave_radiation, cloud_cover, precipitation, relative_humidity_2m, temperature_2m, dry_days, stability_index]
+    unit: "-"
+    source: "The meteorological inputs every interface scenario has (sliders), named as the ERA5 features of twin.ml; the scenario PM10 model uses only these, so it can be evaluated for any slider setting"
+  background_model:
+    value: {degree: 3, n_knots: [4, 6, 8], alphas: [1.0, 10.0, 100.0], cv_folds: 4}
+    unit: mixed
+    assumption: true
+    note: "Scenario PM10 model: cubic splines of each feature (quantile knots, constant beyond the training range) and ridge regression. Smooth in every slider, unlike a tree model, so the background does not jump when a slider moves. Knots and ridge strength are chosen by cross-validation inside the training year (folds of whole months), never on the test year"
+  pm10_ref_years: {value: [2023, 2024], unit: year, source: "Years of measured Maslak PM10 used by twin.ml (ml.start–ml.end)"}
+  stability_fit:
+    value: {fit_year: 2023, validate_year: 2024, target: NO2, sensitivity_bounds: [0.0, 1.5], sensitivity_start: 1.0, nonlocal_bounds: [0.0, 1.0], nonlocal_start: 0.3}
+    unit: mixed
+    assumption: true
+    note: "NO2 is the traffic tracer (the field model's local sources are traffic-driven). The data curve is modelled as (1 − β)·local field response + β, where β is the NO2 share not from the nearby roads (fitted, not used in the twin). The calm-wind limit field.dispersion.wind_min_ms is not fitted: in trials it was not identifiable from these data (2023 and 2024 fits disagreed). Bounds: s ≥ 0 keeps the sign of the stability effect; s ≤ 1.5 allows a stronger-than-literature effect"
+  pd_stability_grid: {value: [0, 5, 41], unit: "index, index, count", source: "Grid of the fractional class for the field-model stability curve (0.125 steps)"}

@@ -63,17 +63,30 @@ uv run python -m twin.app
 
 ## Maslak PM10 / NO2 model (real data)
 
-A separate, data-driven model trained on **real** hourly measurements from the İBB Maslak air-quality station (≈0.55 km south of the campus). It is not connected to the interface.
+A data-driven model trained on **real** hourly measurements from the İBB Maslak air-quality station (≈0.55 km south of the campus). It checks the field model's physics and calibrates the interface (next section).
 
 ```bash
 uv run python -m twin.ml
 ```
 
-- Downloads and caches the inputs on first run (`uv run python -m twin.ml_data`): İBB hourly PM10/NO2 2023–2024, ERA5 meteorology (Open-Meteo), İBB hourly traffic and public holidays. The İTÜ academic calendar is recorded in `params.yaml` with its sources.
+- Downloads and caches the inputs on first run (`uv run python -m twin.ml_data`): İBB hourly PM10/NO2 2023–2024 and 2025, ERA5 meteorology (Open-Meteo), İBB hourly traffic and public holidays. The İTÜ academic calendar is recorded in `params.yaml` with its sources.
 - Trains on 2023 and tests on 2024: a climatology baseline, a ridge-regression baseline and a gradient-boosting model, for PM10 (primary) and NO2 (traffic check). No lagged pollutant values are used.
 - Writes the trained models and their metadata (features, training period, sha256) to `models/`, and metrics, permutation importance, partial-dependence curves and the comparison with the physical field model to [`results/maslak_model/`](results/maslak_model/report.md).
 - **PM10 is a proxy for coarse airborne particles, not a microplastic measurement.** Data, features, results and limitations: [`MODEL_CARD.md`](MODEL_CARD.md).
 - The models are pickled scikit-learn objects: load them only from a trusted source and with the scikit-learn version in `models/metadata.json`.
+
+## Calibrated interface (Maslak data)
+
+```bash
+uv run python -m twin.calibration
+```
+
+The interface starts in **calibrated mode**; the switch "Calibrated with İBB Maslak data" in the Scenario card turns it off.
+
+- **Background:** follows the measured İBB Maslak PM10 of the loaded 2025 block (relative to the 2023–2024 mean). When a slider moves, a smooth scenario model (splines + ridge on the slider meteorology) adjusts the measured value; in a manual scenario it estimates it. The "Background and calibration" card shows the PM10 value and whether it is measured, gap-filled, adjusted or a model estimate.
+- **Stability:** the effect of the stability class is scaled by s = 0.37, fitted to the Maslak NO2 response (literature s = 1). The header shows the class from the weather and, after the arrow, the index used.
+- **2025 dataset:** `twin.build` uses the same measured PM10 series for the background (column `f_bg_pm10`).
+- The command above refits everything and writes the outputs to `models/` and [`results/twin_calibration/`](results/twin_calibration/report.md); it needs the cached Maslak data (`uv run python -m twin.ml_data`). Method, numbers and limitations: [`MODEL_CARD.md`](MODEL_CARD.md) §7.
 
 ## Tests
 
@@ -85,6 +98,7 @@ uv run pytest
 - `tests/test_field_layers.py`, `tests/test_field_model.py`: field model.
 - `tests/test_app.py`: interface state.
 - `tests/test_app_e2e.py`: real-browser test. Drives the local Google Chrome through playwright; no extra browser download is needed.
+- `tests/test_calibration.py`: calibration artefacts agree with `params.yaml`, the scenario model refits identically, measured PM10 is used where it exists, literature mode reproduces the uncalibrated model, and the 2025 dataset background follows the series.
 - `tests/test_ml_data.py`, `tests/test_ml.py`: quality of the cached Maslak data; model time split, no leakage, determinism, and agreement between the committed models and the reported metrics.
 - `tests/test_language.py`: tracked text files are in English, except allowed proper names and source-side labels.
 

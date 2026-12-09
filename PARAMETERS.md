@@ -9,7 +9,8 @@ This document lists, for every slider in the `uv run python -m twin.app` interfa
 The airborne-microplastic concentration (≥10–20 µm, MP/m³) is computed on a 25 m grid as the sum:
 
 ```
-C_true(r)     = C_bg / (1 + Λ·L/U)
+C_true(r)     = C_bg · f_PM10                  (calibrated mode)
+              | C_bg / (1 + Λ·L/U)             (literature mode)
               + [Σ_source (K_wind,stability ⊛ Q_source)](r) · S_shelter(r) · (1 − f_leaf(r))
 C_measured(r) = C_true(r) + P_pollen · r_fp
 ```
@@ -21,6 +22,11 @@ C_measured(r) = C_true(r) + P_pollen · r_fp
   - Campus vehicles.
   - Human activity.
   - Pond water→air flux.
+- **Calibrated mode (default; `MODEL_CARD.md` §7):**
+  - `f_PM10 = (PM10 / PM10_ref)^γ`, PM10 from the measured İBB Maslak value of the loaded 2025 block (the change of a smooth scenario model is added when sliders move; a model estimate in a manual scenario), PM10_ref = 29.5 µg/m³ (`field.calibration.background_pm10_ref_ug_m3`), γ = 1 (`microplastics.background_pm10_exponent`, ASSUMPTION).
+  - The stability index entering the kernel is `D + s·(index − D)` with s = 0.37 (`field.calibration.stability_sensitivity`, fitted to the Maslak NO2 response).
+  - The measured PM10 already contains rain scavenging, and the scenario model responds to the rain slider, so the background has no separate washout term in calibrated mode.
+  - In literature mode f_PM10 = 1, s = 1 and the background is washed out by C_bg/(1 + Λ·L/U).
 - **Kernel K:** Gaussian dispersion for a ground-level source (Briggs urban σ, full reflection):
 
   `K(x, y) = 1/(π σy σz U) · exp(−y²/2σy²) · F_dry(x) · F_wet(x)`, x > 0 (downwind)
@@ -170,12 +176,13 @@ For every measurement campaign, blanks (field + laboratory), recovery tests and 
 ## 5. Calibration result and known limits
 
 - **There is no free calibration multiplier.** Source magnitudes are derived from physical emission factors. The single particle diameter (50 µm), the MP share of road dust (0.005) and the human emission (30 MP/s/person) that set the conversion to counts are ASSUMPTION and carry the largest uncertainty.
-- **All 2025 blocks (1,098):**
-  - 9-point mean 4.31 MP/m³ (target 1–10).
-  - Arı Gate highest: mean 12.88 MP/m³, 90th percentile 22.9 (highest in 1,070 of 1,098 blocks).
-  - Pond lowest: 1.58 MP/m³; almost background only (lowest in 1,027 blocks).
+- **The background level and the stability sensitivity are calibrated** with İBB Maslak data (`MODEL_CARD.md` §7); the source magnitudes are not.
+- **All 2025 blocks (1,098), calibrated mode:**
+  - 9-point mean 4.30 MP/m³ (target 1–10; 4.32 with literature parameters).
+  - Arı Gate highest: mean 13.04 MP/m³, 90th percentile 23.9 (highest in 1,072 of 1,098 blocks).
+  - Pond lowest: 1.51 MP/m³; almost background only (lowest in 1,024 blocks).
   - These conditions are checked by `tests/test_field_model.py::test_2025_levels_and_ranking` on every 5th block (which covers all 6 blocks of the day).
-- **Difference from the point model:** at the roadside gates the field model is 2–3 times the 2025 point model (Arı Gate 12.9 vs 5.0). This difference is not hidden. Which model is right should be decided by measuring along the distance transect in §4 (5/15/40 m).
+- **Difference from the point model:** at the roadside gates the field model is 2–3 times the 2025 point model (Arı Gate 13.0 vs 5.0). This difference is not hidden. Which model is right should be decided by measuring along the distance transect in §4 (5/15/40 m).
 - **Scope:** the field model does **not regenerate** the 2025 dataset. The interface loads the 2025 block inputs (meteorology, traffic and speed, population, vehicles, pond, pollen); the microplastic output comes from the new field model.
 - **Deliberate simplifications:**
   - Flat-terrain kernel and a single wind direction.

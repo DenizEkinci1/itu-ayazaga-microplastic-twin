@@ -48,7 +48,7 @@ Full numbers: [`results/maslak_model/report.md`](results/maslak_model/report.md)
 
 ## 3. Comparison with the physical field model
 
-The partial dependence of the gradient-boosting model on wind speed and on stability is compared with the field model (`twin/field.py`) evaluated at the station location. The field model's base is the mid-range slider scenario built from `params.yaml` alone, so the comparison is reproducible from a fresh clone. Its wind curve is computed at a fixed stability class D and its stability curve at a fixed wind of 3 m/s. Because the field model's response depends strongly on where the sources lie relative to the station, every field-model value is averaged over wind direction, weighted by how often each direction occurred at the station in 2024 (ERA5, 36 bins of 10°; north-east winds dominate). This matches the data curves, which vary one feature while every other feature, wind direction included, keeps its observed 2024 value. All curves are normalised to 1 at 3 m/s and class D. Figure: [`results/maslak_model/response_wind_stability.png`](results/maslak_model/response_wind_stability.png).
+The partial dependence of the gradient-boosting model on wind speed and on stability is compared with the field model (`twin/field.py`) evaluated at the station location, with **literature parameters only** (`calibrated=False`): this section checks the uncalibrated physics; §7 describes the calibration that follows from it. The field model's base is the mid-range slider scenario built from `params.yaml` alone, so the comparison is reproducible from a fresh clone. Its wind curve is computed at a fixed stability class D and its stability curve at a fixed wind of 3 m/s. Because the field model's response depends strongly on where the sources lie relative to the station, every field-model value is averaged over wind direction, weighted by how often each direction occurred at the station in 2024 (ERA5, 36 bins of 10°; north-east winds dominate). This matches the data curves, which vary one feature while every other feature, wind direction included, keeps its observed 2024 value. All curves are normalised to 1 at 3 m/s and class D. Figure: [`results/maslak_model/response_wind_stability.png`](results/maslak_model/response_wind_stability.png).
 
 | Curve | wind 1 m/s | wind 6 m/s | wind 9 m/s | stability A | stability F | F/A |
 |---|---|---|---|---|---|---|
@@ -76,10 +76,66 @@ The partial dependence of the gradient-boosting model on wind speed and on stabi
 
 ## 5. Intended use
 
-- **Use:** to check whether the wind and stability response of the physical field model is plausible at a nearby real station, and as a documented, reproducible baseline for later work with on-campus measurements.
-- **Do not use:** to predict microplastic concentrations; for health or regulatory decisions; to forecast air quality (the model uses observed weather, not forecasts).
+- **Use:** to check whether the wind and stability response of the physical field model is plausible at a nearby real station, to calibrate the field model's background and stability sensitivity (§7), and as a documented, reproducible baseline for later work with on-campus measurements.
+- **Do not use:** to predict microplastic concentrations directly (only the relative PM10 level is used, §7); for health or regulatory decisions; to forecast air quality (the model uses observed weather, not forecasts).
 
 ## 6. Security and licences
 
 - The model files are pickled scikit-learn objects (`joblib`). Loading a pickle can run arbitrary code: load them only from a trusted copy of this repository, with the scikit-learn version recorded in `models/metadata.json`. `tests/test_ml.py` checks their sha256 and that they reproduce the reported test metrics.
 - Models and results: CC BY 4.0. They are derived from İBB Open Data (İBB Open Data Licence v1.0), ERA5 via Open-Meteo (CC BY 4.0, Copernicus) and Nager.Date. Required attribution texts: [`DATA_LICENSE.md`](DATA_LICENSE.md). İBB does not endorse or support this work.
+
+## 7. Calibration of the scenario interface (`twin/calibration.py`)
+
+The interface's field model runs in **calibrated mode** by default. Two parts of it are taken from the Maslak data instead of the literature; everything else (emission factors, kernel, shelter, leaves) is unchanged. A switch in the interface ("Calibrated with İBB Maslak data") turns both off and returns to the literature parameters. Reproduce with:
+
+```bash
+uv run python -m twin.calibration
+```
+
+It writes `models/maslak_pm10_scenario.joblib`, `models/maslak_pm10_2025_hourly.csv`, `models/twin_calibration.json` (with the model's sha256) and [`results/twin_calibration/report.md`](results/twin_calibration/report.md) with its figure. The fitted values are copied, rounded, into `params.yaml` (`field.calibration.*`); `tests/test_calibration.py` checks that they agree.
+
+### A. Data-driven background
+
+`C_bg = C_bg,literature · (PM10 / PM10_ref)^γ`
+
+- **PM10_ref = 29.5 µg/m³**, the measured Maslak mean of 2023–2024. γ = 1 is an **assumption** (`microplastics.background_pm10_exponent`): the regional microplastic background is taken to scale with the regional coarse-particle level. No paired PM10–microplastic measurements exist to fit it.
+- **Where PM10 comes from:**
+  - **A 2025 block** ("Load from 2025 data"): the measured Maslak block mean. 97.2% of the 4,392 dataset hours are measured; the remaining hours are filled by the scenario model below and labelled so in the interface.
+  - **Sliders moved away from the block:** the scenario model's change is added to the measured value, `PM10_block + model(sliders) − model(block)` (floored at 1 µg/m³), so the anchor stays the measurement. A ratio was rejected: where the model is near zero at the block, it inflates small changes without bound. Any slider away from the block's value is labelled "adjusted".
+  - **Manual scenario** (no 2025 block): the scenario model's estimate.
+- **Scenario PM10 model:** cubic splines of each slider meteorology feature (wind speed and direction, radiation, cloud cover, precipitation, humidity, temperature, dry days, stability) and ridge regression. A tree model was rejected because its response is piecewise constant, so the background would move in steps as a slider moves; `tests/test_calibration.py` checks that the chosen model has no steps. Knots and ridge strength are chosen by cross-validation inside 2023 with whole months as folds (chosen: 6 knots, alpha 100; CV R² 0.300).
+
+| Model, test year 2024 | R² | RMSE (µg/m³) | MAE (µg/m³) |
+|---|---|---|---|
+| Climatology | −0.146 | 26.89 | 18.81 |
+| Scenario model (splines + ridge, slider meteorology only) | 0.213 | 22.29 | 14.47 |
+| Full gradient boosting (§2) | 0.142 | 23.26 | 14.06 |
+
+On the measured 2025 hours, an independent year, the scenario model reaches only R² 0.085 (RMSE 17.83 µg/m³, n 5,834). This is why measured values are used wherever they exist and the model only fills gaps and gives the direction of a slider change.
+
+In calibrated mode the background has no separate rain-washout or temperature term: the measured PM10 already contains both, and the scenario model's precipitation and temperature features give the response to those sliders.
+
+The 2025 point dataset uses the same hourly series (column `f_bg_pm10` in `microplastics`, block mean 0.93, range 0.09–3.85), so the dataset and the interface share one background ([`DATA_CARD.md`](DATA_CARD.md) §4).
+
+### B. Stability sensitivity
+
+`index_used = D + s · (index − D)` on the fractional Pasquill index (A = 0 … F = 5, D = 3).
+
+- s = 1 is the literature (Briggs urban σ unchanged); s < 1 moves every class towards neutral.
+- **Fit:** the field model's local response at the station, averaged over the observed wind directions, is matched to the NO2 partial-dependence curve on stability, allowing a non-local share β that does not respond: `data ≈ (1 − β) · field(s) + β`. Fitted on 2023 (model trained on 2023), checked on 2024 (model trained on 2024). The calm-wind limit (1 m/s) is not identifiable from these data and stays at the literature value.
+
+| | s | β | RMSE, fit year 2023 | RMSE, validation year 2024 |
+|---|---|---|---|---|
+| Literature (s fixed at 1, β fitted) | 1.00 | 0.45 | 0.076 | 0.131 |
+| Calibrated | **0.37** | 0.37 | 0.064 | **0.099** |
+| Fitted on 2024 alone (for comparison only) | 0.14 | 0.04 | — | — |
+
+Both years give s well below 1, so the stability effect in the data is weaker than the literature σ. The two years disagree on the size (0.37 vs 0.14); the interface uses the 2023 fit, which is the more conservative change from the literature. Figure: [`results/twin_calibration/calibration.png`](results/twin_calibration/calibration.png).
+
+### Limitations
+
+- **PM10 is not microplastics.** Only its relative level is used. γ = 1 is untested; dust-transport episodes (Saharan dust raises PM10 strongly in some spring hours) will raise the modelled microplastic background although they carry little plastic.
+- **s comes from NO2**, a gas emitted by traffic around a background station, not from coarse particles at the campus roadside. It is applied to all local sources in the field model.
+- The scenario model explains about a fifth of the hourly PM10 variance at best; it is weak on 2025. It is not a forecast.
+- The calibration does not change the source magnitudes; the field model's level at the roadside gates is still the uncalibrated part (the 2–3× difference from the point model, [`PARAMETERS.md`](PARAMETERS.md) §5). Only on-campus microplastic measurements can calibrate it.
+

@@ -86,18 +86,23 @@ def traffic_cell(tr: pd.DataFrame) -> str:
     raise ValueError("no traffic cell near the station has enough hourly records")
 
 
-def build_table() -> pd.DataFrame:
-    """One row per local hour 2023-01-01 00:00 … 2024-12-31 23:00 with features and targets (NaN if missing)."""
-    start, end = (pd.Timestamp(params.get(k)) for k in ("ml.start", "ml.end"))
-    idx = pd.date_range(start, end + pd.Timedelta(days=1), freq="h", inclusive="left", name="time")
-    full = ml_data.load_era5()
+def meteo_features(full: pd.DataFrame, idx: pd.DatetimeIndex) -> pd.DataFrame:
+    """ERA5 and derived meteorological features on the hours idx; full may start earlier (dry-days spin-up)."""
     era = full.reindex(idx)
     df = era[ERA5_FEATURES].copy()
     rad = np.radians(era["wind_direction_10m"])
     df["wind_dir_sin"], df["wind_dir_cos"] = np.sin(rad), np.cos(rad)
     df["stability_index"] = [field.auto_stability_index(w, s, c) for w, s, c in
                              zip(era["wind_speed_10m"], era["shortwave_radiation"], era["cloud_cover"])]
-    df["dry_days"] = _dry_days(full["precipitation"]).reindex(idx)      # spin-up rows before ml.start
+    df["dry_days"] = _dry_days(full["precipitation"]).reindex(idx)      # spin-up rows before the first hour
+    return df
+
+
+def build_table() -> pd.DataFrame:
+    """One row per local hour 2023-01-01 00:00 … 2024-12-31 23:00 with features and targets (NaN if missing)."""
+    start, end = (pd.Timestamp(params.get(k)) for k in ("ml.start", "ml.end"))
+    idx = pd.date_range(start, end + pd.Timedelta(days=1), freq="h", inclusive="left", name="time")
+    df = meteo_features(ml_data.load_era5(), idx)
     tr = ml_data.load_traffic().reindex(idx)
     cell = traffic_cell(tr)
     df["traffic_vehicles"], df["traffic_speed"] = tr[f"{cell}_vehicles"], tr[f"{cell}_speed"]
@@ -185,13 +190,14 @@ def pd_curve(model, X: pd.DataFrame, feature: str, grid: np.ndarray) -> np.ndarr
     return np.asarray(res["average"][0], float)
 
 
-def direction_weights() -> tuple[np.ndarray, np.ndarray]:
+def direction_weights(year: int | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Bin centres (deg, meteorological 'from') and frequencies of the observed test-year ERA5 wind direction.
     All test-year hours are used; the partial-dependence sample uses test hours with a target value, a
     negligible difference in the direction distribution."""
     n = params.get("ml.phys_direction_bins")
     era = ml_data.load_era5()
-    d = era.loc[era.index.year == params.get("ml.test_year"), "wind_direction_10m"].to_numpy() % FULL_TURN_DEG
+    year = params.get("ml.test_year") if year is None else year
+    d = era.loc[era.index.year == year, "wind_direction_10m"].to_numpy() % FULL_TURN_DEG
     width = FULL_TURN_DEG / n
     counts = np.bincount(np.floor(d / width).astype(int) % n, minlength=n)
     return (np.arange(n) + 1 / 2) * width, counts / counts.sum()
@@ -205,7 +211,8 @@ def physical_response() -> dict:
     data model's partial dependence, which averages over the observed directions."""
     ref_u = params.get("ml.response_ref_wind_ms")
     ref_class = field.STABILITY[int(params.get("ml.response_ref_stability"))]
-    base = dataclasses.replace(field.fallback_scenario(), label="mid-range sliders (params.yaml)")
+    base = dataclasses.replace(field.fallback_scenario(), label="mid-range sliders (params.yaml)",
+                               calibrated=False)          # literature physics: the model being checked
     st = params.get("ml.station")
     model = field.Model()
     model.set_points(pd.DataFrame([{"id": 0, "name": st["name"], "lat": st["lat"], "lon": st["lon"]}]))

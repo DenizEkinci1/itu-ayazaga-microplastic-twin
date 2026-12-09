@@ -1,7 +1,9 @@
 """Scenario interface: airborne microplastic field on the 3-D Ayazağa model (PyVista + trame, local).
 
 When a slider changes, twin.field.Model is re-evaluated and the 3-D colour field, the point columns and the readout
-panel are updated. Model estimate — testable hypothesis, not a measurement. Binds to 127.0.0.1 only; keeps no scenario log.
+panel are updated. By default the field model runs in calibrated mode (background from the measured İBB Maslak PM10,
+stability sensitivity fitted to Maslak NO2; twin.calibration); a switch selects literature parameters only.
+Model estimate — testable hypothesis, not a measurement. Binds to 127.0.0.1 only; keeps no scenario log.
 
 Usage: uv run python -m twin.app [--port 8080] [--server] [--data-dir output] [--points-file output/ui_points.json]
 """
@@ -22,7 +24,7 @@ from trame.ui.vuetify3 import VAppLayout
 from trame.widgets import html, vtk as vtk_widgets, vuetify3 as v3
 from vtkmodules.vtkRenderingCore import vtkCellPicker
 
-from twin import field, flow3d, io, params
+from twin import background, field, flow3d, io, params
 
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8080
@@ -131,7 +133,7 @@ class App:
         self._init_state()
         self.layout = self._build_ui()
         self._view_ready = True
-        self.state.change(*SLIDER_KEYS, "stability")(self.on_change)
+        self.state.change(*SLIDER_KEYS, "stability", "calibrated")(self.on_change)
         self.state.change("show_buildings", "show_points")(self.on_layers)
         self.ctrl.trigger("map_click")(self.map_click)
         self.update()
@@ -232,6 +234,8 @@ class App:
         s.edit_id, s.edit_name = None, ""
         s.point_error, s.points_note = "", self.points_note
         s.when_title, s.when_sub = "", ""
+        s.calibrated = self.baseline.calibrated
+        s.calib = {}
 
     def scenario(self) -> field.Scenario:
         """Validates the client state and turns it into a scenario: non-numeric or non-finite values fall back to the
@@ -247,7 +251,8 @@ class App:
             vals[k] = min(max(v, lo), hi) if math.isfinite(v) else getattr(self.baseline, k)
         stab = self.state.stability
         stab = stab if stab == field.AUTO or (isinstance(stab, str) and stab in field.STABILITY and len(stab) == 1) else field.AUTO
-        return replace(self.baseline, **vals, stability=stab)
+        calibrated = self.state.calibrated if isinstance(self.state.calibrated, bool) else True
+        return replace(self.baseline, **vals, stability=stab, calibrated=calibrated)
 
     def on_change(self, **_):
         if not self._suspend:
@@ -258,8 +263,9 @@ class App:
         s.busy = True
         scn = self.scenario()
         r = self.model.evaluate(scn)
-        if self._ref is None or self._ref[0] != self.baseline:
-            self._ref = (self.baseline, self.model.evaluate(self.baseline))
+        base = replace(self.baseline, calibrated=scn.calibrated)            # reference in the same parameter mode
+        if self._ref is None or self._ref[0] != base:
+            self._ref = (base, self.model.evaluate(base))
         ref = self._ref[1]
         self.result = r
         self.field_grid["mp"] = r.true.ravel(order="F")
@@ -294,11 +300,26 @@ class App:
         s.kpi = {**kpi, "elapsed": _fmt(r.elapsed_s, 2),
                  "cells": _fmt(r.true.size, 0), "lod": _fmt(field.lod_mp_m3(), 2)}
         s.stability_now = r.stability
-        s.stability_idx = _fmt(r.stability_index, 1)
+        s.stability_idx = (_fmt(r.stability_index_raw, 1) if not scn.calibrated
+                           else f"{_fmt(r.stability_index_raw, 1)} → {_fmt(r.stability_index, 1)}")
+        s.calib = self._calib(scn, r)
         s.legend_ticks = [_fmt(x, 0) for x in np.linspace(*self.clim, TICKS)]
         self._when(scn, r)
         s.busy = False
         self._push()
+
+    @staticmethod
+    def _calib(scn: field.Scenario, r: field.Result) -> dict:
+        """Readout of the background and stability calibration (what is data, what is literature)."""
+        lit = params.get("microplastics.background")
+        out = {"calibrated": scn.calibrated, "background": _fmt(r.background, 2), "literature_bg": _fmt(lit, 1),
+               "sensitivity": _fmt(params.get("field.calibration.stability_sensitivity"), 2),
+               "pm10_ref": _fmt(params.get("field.calibration.background_pm10_ref_ug_m3"), 1)}
+        if scn.calibrated:
+            out |= {"pm10": _fmt(r.pm10, 1), "factor": _fmt(r.background_factor, 2), "source": r.pm10_source,
+                    "measured": r.pm10_source in (background.SOURCE_MEASURED, background.SOURCE_GAPFILLED,
+                                                  background.SOURCE_ADJUSTED)}
+        return out
 
     @staticmethod
     def _delta(now: float, ref: float) -> str:
@@ -312,10 +333,14 @@ class App:
             bh = params.get("meta.block_hours")
             self.state.when_title = f"{ts.day} {flow3d.MONTHS[ts.month]} {ts.year}"
             self.state.when_sub = (f"{DAYS[ts.dayofweek]} {ts:%H}:00–{(ts.hour + bh) % flow3d.HOURS_PER_DAY:02d}:00"
-                                   f" · stability {r.stability}")
+                                   f" · stability {r.stability}{self._mode(scn)}")
         else:
             self.state.when_title = scn.label or "Manual scenario"
-            self.state.when_sub = f"stability {r.stability}"
+            self.state.when_sub = f"stability {r.stability}{self._mode(scn)}"
+
+    @staticmethod
+    def _mode(scn: field.Scenario) -> str:
+        return " · calibrated (İBB Maslak)" if scn.calibrated else " · literature parameters"
 
     # --- actions ----------------------------------------------------------------------------------
     def load_block(self):
@@ -558,6 +583,10 @@ class App:
                             click=self.load_block, disabled=("day_items.length === 0",))
                     v3.VBtn("Reset to default", block=True, variant="outlined", color=PRIMARY, classes="text-none",
                             click=self.load_default)
+                    v3.VSwitch(v_model=("calibrated",), label="Calibrated with İBB Maslak data", color=PRIMARY,
+                               density="compact", hide_details=True, inset=True, classes="mt-2 calib-switch")
+                    html.Div("On: background from measured Maslak PM10 and stability sensitivity fitted to Maslak NO2. "
+                             "Off: literature parameters only.", style="font-size:10.5px;color:#6b6a63")
             for title, chip, rows in GROUPS:
                 with self._card(title, chip):
                     with v3.VCardText(style="padding:4px 12px 8px"):
@@ -568,7 +597,8 @@ class App:
                                     html.Span("{{ stability_now }} ({{ stability_idx }})", style=f"font-weight:700;color:{PRIMARY}")
                                 v3.VSelect(v_model=("stability", self.baseline.stability), items=("stab_items", STABILITY_ITEMS),
                                            density="compact", hide_details=True, classes="mt-1")
-                                html.Div("EPA 2000 SRDT by day · Pasquill–Turner at night · Briggs urban σ; fractional at class edges (A=0 … F=5)",
+                                html.Div("EPA 2000 SRDT by day · Pasquill–Turner at night · Briggs urban σ; fractional at class edges (A=0 … F=5). "
+                                         "Calibrated mode moves the class towards D (index used after the arrow).",
                                          style="font-size:10.5px;color:#6b6a63;margin-top:2px")
                                 v3.VChip("new", size="x-small", color="#1b5e20", variant="tonal")
                         for row in rows:
@@ -692,6 +722,23 @@ class App:
                             v3.VBtn("Add", size="small", color=PRIMARY, classes="text-none pt-new-save",
                                     click=(self.add_point, "[new_name, new_lat, new_lon]"))
                             v3.VBtn("Cancel", size="small", variant="text", classes="text-none", click=self.cancel_add)
+            with self._card("Background and calibration", chip="{{ calib.calibrated ? 'İBB Maslak data' : 'literature' }}"):
+                with v3.VCardText(style="padding:6px 12px 8px;font-size:12px", classes="calib-card"):
+                    with html.Div(style="display:flex;justify-content:space-between"):
+                        html.Span("Regional background")
+                        html.B("{{ calib.background }} MP/m³", classes="calib-bg")
+                    with html.Div(v_if="calib.calibrated"):
+                        html.Div("PM10 {{ calib.pm10 }} µg/m³ → ×{{ calib.factor }} of the literature "
+                                 "{{ calib.literature_bg }} MP/m³ (PM10_ref {{ calib.pm10_ref }} µg/m³)",
+                                 style="color:#6b6a63;font-size:11px")
+                        html.Div("Source: {{ calib.source }}", classes="calib-source",
+                                 style=("{color: calib.measured ? '#1b5e20' : '#8a4b0f', fontSize: '11px', fontWeight: 700}",))
+                        html.Div("Stability sensitivity s = {{ calib.sensitivity }} (fitted to Maslak NO2; 1 = literature)",
+                                 style="color:#6b6a63;font-size:11px;margin-top:3px")
+                    html.Div("Literature parameters: constant background {{ calib.literature_bg }} MP/m³, stability sensitivity 1.",
+                             v_if="!calib.calibrated", style="color:#6b6a63;font-size:11px")
+                    html.Div("PM10 is not microplastics: only its level relative to the 2023–2024 mean scales the "
+                             "background (MODEL_CARD.md §7).", style="color:#6b6a63;font-size:10.5px;margin-top:3px")
             with self._card("Source contributions (campus)"):
                 with v3.VCardText(style="padding:6px 12px 8px"):
                     with html.Div(style="display:flex;height:16px;border-radius:3px;overflow:hidden;margin:6px 0 4px"):

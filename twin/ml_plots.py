@@ -67,3 +67,26 @@ def predictions(preds: dict, model_names: tuple, out: Path) -> None:
     fig.tight_layout()
     fig.savefig(out / "test_2024_daily.png", dpi=150)
     plt.close(fig)
+
+
+def calibration(curves: dict, year: int, out: Path) -> None:
+    """Twin calibration: NO2 data curves vs literature and calibrated field-model curves (validation year)."""
+    ref_u, ref_s = params.get("ml.response_ref_wind_ms"), params.get("ml.response_ref_stability")
+    d = curves["data"]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    for i, (ax, key, ref, xlabel) in enumerate((
+            (axes[0], "wind", ref_u, "Wind speed at 10 m (m/s)"),
+            (axes[1], "stability", ref_s, "Pasquill stability index (A=0 … F=5)"))):
+        g = np.asarray(d[f"{key}_grid"])
+        ax.plot(g, normalised(np.asarray(d[key]), g, ref), color="tab:orange", label=f"NO2 data ({year})")
+        ax.plot(g, curves["literature"][i], "k:", label="Field model, literature (s = 1)")
+        ax.plot(g, curves["calibrated"][i], "k--", label="Field model, calibrated")
+        ax.axhline(1, color="0.8", lw=0.8)
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel("Response relative to reference")
+    axes[1].set_xticks(range(len(field.STABILITY)), list(field.STABILITY))
+    axes[0].legend(fontsize=9)
+    fig.suptitle(f"Twin calibration at İBB Maslak: validation year {year}")
+    fig.tight_layout()
+    fig.savefig(out / "calibration.png", dpi=150)
+    plt.close(fig)

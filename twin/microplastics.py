@@ -1,8 +1,12 @@
 """Airborne microplastics per point (MP/m³, ≥10–20 µm regime): true and measured.
 
-C_true = [C_bg · f_temperature · f_background_recovery + S_local · f_wind · f_boundary_layer · f_temperature · f_humidity · f_wet · f_water · f_wash] · f_leaf · ε
+C_true = [C_bg · f_PM10 + S_local · f_wind · f_boundary_layer · f_temperature · f_humidity · f_wet · f_water · f_wash] · f_leaf · ε
 S_local = k_traffic·coef_traffic·traffic·f_direction + k_people·coef_people·activity + k_vehicle·coef_vehicle·vehicles
 All constants are in params.yaml → microplastics.*, sensor.*
+f_PM10 = (PM10/PM10_ref)^γ from the measured İBB Maslak PM10 of the same hour (twin.background; gaps filled by the
+calibration model), so the regional background follows the real coarse-particle level of 2025. The measured series
+already contains the effects of temperature and rain scavenging, so no modelled temperature, washout or recovery factor
+is applied to the background (they would count those effects twice).
 """
 from __future__ import annotations
 
@@ -11,6 +15,7 @@ import math
 import numpy as np
 import pandas as pd
 
+from twin import background as bgmod
 from twin import grid, params, points
 
 UM3_TO_CM3 = 1e-12
@@ -44,16 +49,6 @@ def wetness(precip: np.ndarray) -> np.ndarray:
     for i, p in enumerate(precip):
         w = 1.0 if p >= params.get("microplastics.wet_threshold_mm") else w * decay
         out[i] = w
-    return out
-
-
-def background_recovery(f_wash: np.ndarray) -> np.ndarray:
-    """A background washed out by rain recovers within hours: r ← 1 − (1 − r·f_wash)·exp(−1/τ)."""
-    relax = math.exp(-HOUR_H / params.get("microplastics.wet_decay_h"))
-    r, out = 1.0, np.zeros(len(f_wash))
-    for i, fw in enumerate(f_wash):
-        r = 1 - (1 - r * fw) * relax
-        out[i] = r
     return out
 
 
@@ -102,11 +97,12 @@ def hourly(pts, met_h, tr_h, veh_h, act, rng: np.random.Generator) -> pd.DataFra
         local = (s_traffic + s_people + s_vehicle) * f["f_wind"] * f["f_blh"] * f["f_temp"] * f["f_rh"] * f["f_wet"] * f["f_water"]
         sigma = P("microplastics.process_sigma")
         eps = np.exp(rng.normal(-sigma ** 2 / 2, sigma, len(met)))
-        f["f_bg_recovery"] = background_recovery(f["f_wash"])
-        background = P("microplastics.background") * f["f_temp"] * f["f_bg_recovery"]
+        f["f_bg_pm10"] = bgmod.hourly_factor(met.index)
+        background = P("microplastics.background") * f["f_bg_pm10"]
         c = (background + local * f["f_wash"]) * f["f_leaf"] * eps
-        # counterfactual: same hour without any rain (no wetness, washout or background loss)
-        c_no_rain = (P("microplastics.background") * f["f_temp"] + local / f["f_wet"]) * f["f_leaf"] * eps
+        # counterfactual: same hour without rain on the local sources (no wetness or washout); the measured background
+        # cannot be separated from its rain, so it is the same in both
+        c_no_rain = (background + local / f["f_wet"]) * f["f_leaf"] * eps
         rain = met["precipitation_mm"].to_numpy()
         frames.append(pd.DataFrame({
             "point_id": pid, "mp_true": c, "rain_effect": c / c_no_rain,
@@ -127,7 +123,7 @@ def particle_mass_ug() -> float:
 def to_blocks(h: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
     h = h.assign(block_start=grid.block_start(h.index))
     mean_cols = ["mp_true", "src_traffic", "src_people", "src_vehicle", "f_wind", "f_blh", "f_temp", "f_rh",
-                 "f_wet", "f_leaf", "f_wash", "f_bg_recovery", "f_direction", "rain_effect"]
+                 "f_wet", "f_leaf", "f_wash", "f_bg_pm10", "f_direction", "rain_effect"]
     b = h.groupby(["block_start", "point_id"]).agg(
         {**{c: "mean" for c in mean_cols}, "dry_dep_flux": "sum", "wet_dep_flux": "sum", "precipitation_mm": "sum"})
     b = b.rename(columns={"dry_dep_flux": "dry_dep_mp_m2", "wet_dep_flux": "wet_dep_mp_m2"}).reset_index()

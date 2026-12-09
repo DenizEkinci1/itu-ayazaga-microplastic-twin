@@ -2,8 +2,12 @@
 
 Model estimate — testable hypothesis, not a measurement. Equations and validation design: PARAMETERS.md.
 
-  C_true = C_bg/(1 + Λ·τ) + Σ_k (K ⊛ Q_k) · S_shelter · (1 − f_leaf)
+  C_true = C_bg·f_PM10/(1 + Λ·τ) + Σ_k (K ⊛ Q_k) · S_shelter · (1 − f_leaf)
   C_measured = C_true + P_pollen · r_fp
+
+Calibrated mode (default; Scenario.calibrated): f_PM10 = (PM10/PM10_ref)^γ from the İBB Maslak station
+(twin.background) and the stability class moved towards neutral, index_eff = D + s·(index − D), with s fitted to
+Maslak NO2 (twin.calibration). Literature mode: f_PM10 = 1 and s = 1.
 
 Q_k (MP/s/cell): main-road tyres, campus-vehicle tyres, road-dust resuspension, people, pond.
 K: ground-level Gaussian kernel (Briggs urban σ, SRDT/Turner class, dry + wet depletion), FFT convolution.
@@ -13,12 +17,13 @@ from __future__ import annotations
 import json
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 
 import numpy as np
 import pandas as pd
 
+from twin import background as bgmod
 from twin import io, layers, microplastics, params
 from twin.fetch import CAMS, METEO
 
@@ -26,6 +31,7 @@ POINT_COLUMNS = ("id", "name", "lat", "lon")
 SOURCES = ("traffic", "campus_vehicles", "road_dust", "people", "pond")
 BACKGROUND = "background"
 STABILITY = "ABCDEF"
+NEUTRAL = "D"
 AUTO = "auto"
 S_PER_H = 3600
 M_PER_KM = 1000
@@ -69,6 +75,8 @@ class Scenario:
     leaf_index: float
     stability: str = AUTO
     label: str = ""
+    calibrated: bool = True                  # False: literature parameters only (constant background, s = 1)
+    pm10_anchor: bgmod.Anchor | None = None  # measured Maslak PM10 of the loaded 2025 block
 
 
 @dataclass
@@ -78,12 +86,16 @@ class Result:
     sources: dict[str, np.ndarray]       # contribution per source (background excluded)
     background: float
     points: pd.DataFrame                 # points: true, measured, below LOD, source contributions
-    stability: str                       # nearest Pasquill letter (display)
-    stability_index: float               # fractional class (A=0 … F=5) used in the kernel
+    stability: str                       # nearest Pasquill letter of the scenario (display)
+    stability_index: float               # fractional class (A=0 … F=5) used in the kernel (after calibration)
     shares: dict[str, float]             # source share of the campus mean (background included)
     campus_mean_true: float
     campus_mean_measured: float
     elapsed_s: float
+    stability_index_raw: float = math.nan  # class of the scenario before calibration
+    pm10: float | None = None            # PM10 that scales the background (None in literature mode)
+    pm10_source: str = bgmod.SOURCE_LITERATURE
+    background_factor: float = 1.0       # (PM10/PM10_ref)^γ
 
 
 def _node(path: str) -> dict:
@@ -203,6 +215,23 @@ def auto_stability_index(wind_ms: float, solar_w_m2: float, cloud_pct: float) ->
     day = _day_index(wind_ms, max(solar_w_m2, low))
     w = min(max(solar_w_m2 / low, 0.0), 1.0)
     return (1 - w) * _night_index(wind_ms, cloud_pct) + w * day
+
+
+def effective_index(index: float, calibrated: bool) -> float:
+    """Calibrated stability sensitivity: the class is moved towards neutral D, D + s·(index − D)."""
+    if not calibrated:
+        return index
+    d = _idx(NEUTRAL)
+    return min(max(d + params.get("field.calibration.stability_sensitivity") * (index - d), 0.0), float(len(STABILITY) - 1))
+
+
+def pm10_features(s: Scenario) -> dict[str, float]:
+    """Scenario meteorology as the ERA5-named features of the scenario PM10 model (twin.calibration)."""
+    rad = math.radians(s.wind_dir_deg)
+    return {"wind_speed_10m": s.wind_ms, "wind_dir_sin": math.sin(rad), "wind_dir_cos": math.cos(rad),
+            "shortwave_radiation": s.solar_w_m2, "cloud_cover": s.cloud_pct, "precipitation": s.precip_mm_h,
+            "relative_humidity_2m": s.rh_pct, "temperature_2m": s.temp_c, "dry_days": s.dry_days,
+            "stability_index": stability_index(s)}
 
 
 def stability_class(s: Scenario) -> str:
@@ -339,11 +368,13 @@ class Model:
         }
 
     # evaluation
-    def evaluate(self, s: Scenario) -> Result:
+    def evaluate(self, s: Scenario, index: float | None = None) -> Result:
+        """index: fractional class to use instead of the scenario's (calibration fits only)."""
         t0 = time.perf_counter()
         lay = self.lay
         ny, nx = lay.shape
-        index = round(stability_index(s), KEY_DIGITS_STAB)
+        raw = stability_index(s) if index is None else index
+        index = round(effective_index(raw, s.calibrated), KEY_DIGITS_STAB)
         u = max(s.wind_ms, params.get("field.dispersion.wind_min_ms"))
         lam = washout_per_s(s.precip_mm_h)
         kf = self.kernel_fft(index, u, s.wind_dir_deg, lam)
@@ -353,7 +384,15 @@ class Model:
         shelter = np.minimum(1 / self.wind_ratio(s.density_scale), params.get("field.morphology.shelter_max"))
         leaf = 1 - params.get("microplastics.leaf_capture") * lay.canopy * s.leaf_index
         local = {k: np.maximum(c, 0.0) * shelter * leaf for k, c in zip(SOURCES, conv)}
-        bg = params.get("microplastics.background") / (1 + lam * self._cross_m / u)
+        if s.calibrated:
+            # measured PM10 already contains rain scavenging, and the scenario model's precipitation feature gives its
+            # response to the rain slider: no separate washout term on the background
+            pm10, pm10_source = bgmod.scenario_pm10(pm10_features(s), s.pm10_anchor)
+            f_pm10 = bgmod.factor(pm10)
+            bg = params.get("microplastics.background") * f_pm10
+        else:
+            pm10, pm10_source, f_pm10 = None, bgmod.SOURCE_LITERATURE, 1.0
+            bg = params.get("microplastics.background") / (1 + lam * self._cross_m / u)
         true = bg + sum(local.values())
         fp = s.pollen_m3 * s.false_positive_rate
         measured = true + fp
@@ -361,10 +400,12 @@ class Model:
         camp = self._campus
         means = {k: float(v[camp].mean()) for k, v in local.items()} | {BACKGROUND: bg}
         total = sum(means.values())
-        return Result(true=true, measured=measured, sources=local, background=bg, points=pts, stability=STABILITY[int(round(index))], stability_index=index,
+        return Result(true=true, measured=measured, sources=local, background=bg, points=pts,
+                      stability=STABILITY[int(round(raw))], stability_index=index,
                       shares={k: v / total for k, v in means.items()},
                       campus_mean_true=float(true[camp].mean()), campus_mean_measured=float(measured[camp].mean()),
-                      elapsed_s=time.perf_counter() - t0)
+                      elapsed_s=time.perf_counter() - t0, stability_index_raw=raw, pm10=pm10,
+                      pm10_source=pm10_source, background_factor=f_pm10)
 
     def _points(self, true, local, bg, fp) -> pd.DataFrame:
         px, py = self._pxy[:, 0], self._pxy[:, 1]
@@ -446,7 +487,7 @@ def from_2025(block: str | pd.Timestamp, tables: dict | None = None) -> Scenario
     u_e = (met["wind_speed_grid"] * np.sin(np.radians(met["wind_direction_deg"]))).mean()
     v_n = (met["wind_speed_grid"] * np.cos(np.radians(met["wind_direction_deg"]))).mean()
     fp = _node("field")
-    return Scenario(
+    scn = Scenario(
         wind_ms=float(met["wind_speed_grid"].mean()),
         wind_dir_deg=float((math.degrees(math.atan2(u_e, v_n)) + 360) % 360),
         solar_w_m2=float(rad_b["shortwave_radiation"]),
@@ -468,6 +509,11 @@ def from_2025(block: str | pd.Timestamp, tables: dict | None = None) -> Scenario
         leaf_index=float(met["leaf_index"].mean()),
         label=ts.strftime("%Y-%m-%d %H:%M"),
     )
+    block = bgmod.block_pm10(ts)
+    if block is None:
+        return scn
+    pm10, share = block
+    return replace(scn, pm10_anchor=bgmod.anchor(pm10, share, pm10_features(scn)))
 
 
 def default_scenario(tables: dict | None = None) -> Scenario:

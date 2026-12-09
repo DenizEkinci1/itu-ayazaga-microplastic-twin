@@ -8,7 +8,7 @@
 | Time | **2025-04-01 → 2025-06-30** (spring) and **2025-10-01 → 2025-12-31** (winter), Europe/Istanbul, fixed UTC+3 (no daylight saving time) |
 | Resolution | The model runs **hourly** internally; the output is in **4-hour blocks** (00, 04, 08, 12, 16, 20). Concentrations are block means, counts are block totals, balances are end-of-block values |
 | Size | 183 days × 6 blocks = 1,098 blocks; point tables × 9 = 9,882 rows |
-| Reproduction | `uv run python -m twin.fetch` (once, needs network) → `uv run python -m twin.build` (offline, seed 20250401; the same seed gives byte-identical output) |
+| Reproduction | `uv run python -m twin.fetch` (once, needs network) → `uv run python -m twin.build` (offline, seed 20250401; the same seed gives byte-identical output). The build reads the committed calibration output `models/maslak_pm10_2025_hourly.csv` (`uv run python -m twin.calibration`) |
 | Validation | `uv run pytest` and `output/reports/validation.md` (all checks PASS) |
 
 ## 1. Points
@@ -66,6 +66,7 @@ Boolean fields (`below_lod`, `is_water`, etc.) are written as `True/False` in th
 | Input | Source | Note |
 |---|---|---|
 | Meteorology | Open-Meteo Historical API, hourly 2025 (ERA5-based; grid cell 41.09 N / 29.06 E, 117 m) | A single grid cell; differences between points come from corrections, not measurements |
+| Regional background level | İBB Maslak air-quality station, hourly PM10 2025 (İBB air-quality web service; `data/raw/maslak/ibb_aq_maslak_2025.csv`) | 97.2% of the dataset hours measured; the remaining hours are filled by the calibration model (`models/maslak_pm10_2025_hourly.csv`). PM10 is not microplastics: only its relative level (PM10 / 2023–2024 mean) scales the literature background |
 | Elevation | Open-Meteo Elevation (Copernicus DEM GLO-90) | |
 | Traffic | İBB Hourly Traffic Density Data Set, geohash `sxk9u7` (Arı Gate cell): 2024 January, April–June, October–December and **January 2025** | Only January is published for 2025. 2025 values = 2024 same-month profile (day class × hour) × January 2024→2025 ratio (1.074) + negative binomial noise estimated from 2024 residuals |
 | Traffic hold-out test | Real January 2025 data | Hourly r = 0.90; diurnal profile r = 0.98; mean absolute percentage error 17.6% |
@@ -83,11 +84,12 @@ Boolean fields (`below_lod`, `is_water`, etc.) are written as `True/False` in th
   - Dormitory occupancy falls from 95% to 15% at the end of June (after finals and the graduation design project exams), and also drops during the Feast of Sacrifice (Kurban Bayramı).
 - **Microplastics:** every multiplier is a separate column in the table.
 
-  `C = [C_bg · f_T · f_background_recovery + (k_traffic·traffic·f_direction + k_people·activity + k_vehicle·vehicles) · f_wind · f_boundary_layer · f_T · f_humidity · f_wet · f_water · f_washoff] · f_leaf · ε`
+  `C = [C_bg · f_PM10 + (k_traffic·traffic·f_direction + k_people·activity + k_vehicle·vehicles) · f_wind · f_boundary_layer · f_T · f_humidity · f_wet · f_water · f_washoff] · f_leaf · ε`
 
+  - The regional background follows the **measured** coarse-particle level of the same hour: `f_PM10 = PM10 / PM10_ref`, with PM10 from the İBB Maslak station in 2025 (97% of the hours measured; the rest filled by the calibration model) and PM10_ref = 29.5 µg/m³, the 2023–2024 mean. Column `f_bg_pm10` (block mean 0.93, range 0.09–3.85). The measured series already contains the effects of temperature and rain scavenging, so no modelled temperature or washout factor is applied to the background. The proportional link to microplastics is an assumption; see [`MODEL_CARD.md`](MODEL_CARD.md) §7.
   - Traffic, people and temperature raise the concentration.
   - Wind dilutes it.
-  - Rain washes it out immediately and wets the road surface; the effect decays within hours.
+  - Rain washes the local sources out immediately and wets the road surface; the effect decays within hours.
   - Leaves capture microplastics. Leaf fall reduces this capture, and wind under the canopy also increases.
   - When the wind blows from the road to the point, the point is downwind and the traffic contribution increases.
 - **Sensor:** 8 L/min (0.48 m³/h) samples 1.92 m³ of air in 4 hours. Counts are Poisson-distributed; blank contamination is added and then corrected. The limit of detection is ≈1.4 MP/m³. Below the LOD, `mp_measured` is left empty, `below_lod=true` is written, and `mp_measured_lod_sub` = LOD/2 is also provided.
@@ -97,20 +99,20 @@ Boolean fields (`below_lod`, `is_water`, etc.) are written as `True/False` in th
 
 | Point | Mean MP/m³ | 95th percentile | Below LOD |
 |---|---|---|---|
-| 2 Arı Gate | 4.99 | 11.0 | 12% |
-| 3 1773 Gate | 4.01 | 8.9 | 16% |
-| 1 Akademik Gate | 3.85 | 8.3 | 18% |
-| 9 Etiler Gate | 3.40 | 7.4 | 19% |
-| 6 Chemical and Metallurgical Eng. | 2.64 | 5.4 | 26% |
-| 5 Library | 2.55 | 5.3 | 29% |
-| 4 Vadi Dormitories | 2.23 | 4.3 | 34% |
-| 7 MEMTEK | 2.09 | 3.9 | 35% |
-| 8 Pond | 1.41 | 2.2 | 54% |
+| 2 Arı Gate | 5.02 | 11.5 | 12% |
+| 3 1773 Gate | 4.04 | 9.6 | 16% |
+| 1 Akademik Gate | 3.88 | 9.0 | 20% |
+| 9 Etiler Gate | 3.42 | 7.9 | 21% |
+| 6 Chemical and Metallurgical Eng. | 2.67 | 5.8 | 28% |
+| 5 Library | 2.58 | 5.5 | 30% |
+| 4 Vadi Dormitories | 2.26 | 5.0 | 36% |
+| 7 MEMTEK | 2.11 | 4.5 | 38% |
+| 8 Pond | 1.44 | 3.2 | 53% |
 
-- **Rain effect (counterfactual):** ×0.45 in the rain hour, ×0.70 1–6 hours later, ×0.90 7–12 hours later.
-- **Season:** June/December ratio 1.47.
-- **Pond water:** mean 0.08 MP/L; at most 0.34 MP/L after rain.
-- **Total deposition:** about 750 MP/m²/day (Ningbo: 474 ± 349).
+- **Rain effect (counterfactual, local sources only):** ×0.65 in the rain hour, ×0.79 1–6 hours later, ×0.94 7–12 hours later. The measured background already contains that hour's rain scavenging and cannot be separated from it, so it is the same in the counterfactual.
+- **Season:** June/December ratio 1.06 (the measured background is higher in December, which offsets most of the warm-season rise of the local sources).
+- **Pond water:** mean 0.09 MP/L; at most 0.44 MP/L after rain.
+- **Total deposition:** about 775 MP/m²/day (Ningbo: 474 ± 349).
 
 ## 6. Known limitations
 
@@ -152,21 +154,21 @@ Boolean fields (`below_lod`, `is_water`, etc.) are written as `True/False` in th
     Both come from Open-Meteo (CC BY 4.0) and were fetched with `uv run python -m twin.fetch`. Despite its name, the file also carries the ERA5 part; this was chosen because a separate file would have changed the file scope of the task contract.
   - `data/raw/osm_layers.json`: roads, traffic nodes, water and sports areas (Overpass, 27.09.2026).
 - **Cache:** `data/cache/layers.npz` is rebuilt from the sha256 digest of its inputs; it is not in git.
-- **All 2025 blocks (1,098), field model vs 2025 point model means (MP/m³):**
+- **All 2025 blocks (1,098), field model (calibrated mode, the interface default) vs 2025 point model means (MP/m³):**
 
 | Point | Field model | Point model (2025 dataset) |
 |---|---|---|
-| Akademik Gate | 2.61 | 3.85 |
-| Arı Gate | 12.88 | 4.99 |
-| 1773 Gate | 8.60 | 4.01 |
-| Vadi Dormitories | 2.42 | 2.23 |
-| Library | 2.83 | 2.55 |
-| Chemical and Metallurgical Eng. | 3.60 | 2.64 |
-| MEMTEK | 1.76 | 2.09 |
-| Pond | 1.58 | 1.41 |
-| Etiler Gate | 2.48 | 3.40 |
+| Akademik Gate | 2.58 | 3.88 |
+| Arı Gate | 13.04 | 5.02 |
+| 1773 Gate | 8.72 | 4.04 |
+| Vadi Dormitories | 2.36 | 2.26 |
+| Library | 2.80 | 2.58 |
+| Chemical and Metallurgical Eng. | 3.59 | 2.67 |
+| MEMTEK | 1.70 | 2.11 |
+| Pond | 1.51 | 1.44 |
+| Etiler Gate | 2.43 | 3.42 |
 
-  The 9-point mean is 4.31 MP/m³ (target 1–10). The extremes of the ranking are preserved: per block, Arı Gate is highest in 1,070 of 1,098 blocks and the pond is lowest in 1,027.
+  The 9-point mean is 4.30 MP/m³ (target 1–10; 4.32 in literature mode). The extremes of the ranking are preserved: per block, Arı Gate is highest in 1,072 of 1,098 blocks and the pond is lowest in 1,024.
 
   **Deliberate difference:** at the roadside gates (Arı Gate, 1773 Gate) the field model gives 2–3 times the point-model value. Sources are derived from physical emission factors (EMEP tyre wear, AP-42 road dust); Arı Gate is ≈13 m from the main road and no free calibration multiplier is used. This is a prediction to be tested directly by the 5/15/40 m roadside transect in `PARAMETERS.md` §4.
 - **Stability distribution (2025, nearest letter of the fractional class):** D 28%, F 26%, E 19%, C 18%, B 8%, A 1%.
