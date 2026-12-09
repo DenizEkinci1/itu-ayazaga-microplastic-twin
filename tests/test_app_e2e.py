@@ -148,8 +148,7 @@ def test_calibration_switch(server, browser, artifacts):
     """Calibrated (default) shows the measured Maslak PM10 as the background source; switching it off returns to
     the literature background and changes the readout; switching it on again restores the default."""
     page, errors = _open(browser, server, VIEWPORTS[0])
-    card = page.locator(".calib-card")
-    assert f"Source: {background.SOURCE_MEASURED}\n" in card.inner_text() + "\n"
+    assert page.locator(".calib-source").inner_text() == background.SOURCE_MEASURED
     calibrated_bg = page.locator(".calib-bg").inner_text()
     lit = params.get("microplastics.background")
     page.locator(".calib-switch input").click()
@@ -171,10 +170,10 @@ def test_layer_toggle_and_camera_reset(server, browser, artifacts):
     """The buildings button changes the image in one click; after a drag, 'Reset view' returns to the initial view."""
     page, errors = _open(browser, server, VIEWPORTS[0])
     base = _view_png(page, artifacts / "e2e_toggle_base.png")
-    page.get_by_role("button", name="▦ Buildings").click()
+    page.get_by_role("button", name="Buildings").click()
     page.wait_for_timeout(1500)
     hidden = _view_png(page, artifacts / "e2e_toggle_nobuildings.png")
-    page.get_by_role("button", name="▦ Buildings").click()
+    page.get_by_role("button", name="Buildings").click()
     page.wait_for_timeout(1500)
     box = page.locator("#view3d").bounding_box()
     cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
@@ -183,7 +182,7 @@ def test_layer_toggle_and_camera_reset(server, browser, artifacts):
     page.mouse.move(cx + 150, cy + 40, steps=10)
     page.mouse.up()
     page.wait_for_timeout(1500)
-    page.get_by_role("button", name="↺ Reset view").click()
+    page.get_by_role("button", name="Reset view").click()
     page.wait_for_timeout(1500)
     reset = _view_png(page, artifacts / "e2e_camera_reset.png")
     d_hide, d_reset = float(np.abs(hidden - base).mean()), float(np.abs(reset - base).mean())
