@@ -64,10 +64,10 @@ def test_feature_table_shape(table):
     assert table.attrs["traffic_cell"] in params.get("ml.traffic_cell_order")
 
 
-def test_refit_reproduces_committed_model(table):
+@pytest.mark.parametrize("target", params.get("ml.targets"))
+def test_refit_reproduces_committed_model(table, target):
     """A fresh fit on the full 2023 data gives exactly the committed model's 2024 predictions."""
     meta = json.loads(ml.METADATA.read_text(encoding="utf-8"))
-    target = params.get("ml.targets")[0]
     train, test = ml.split(table, target)
     path = ml.MODELS / meta["models"][target]["file"]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == meta["models"][target]["sha256"]
@@ -106,13 +106,63 @@ def test_committed_models_match_metadata_and_report(table):
         assert m["test_metrics"] == want
 
 
-def test_documents_quote_the_committed_metrics():
-    """README/MODEL_CARD/report numbers come from metrics.json (rounded as printed)."""
+def _card() -> str:
+    return (ml.ROOT / "MODEL_CARD.md").read_text(encoding="utf-8")
+
+
+def _num(v: float, digits: int) -> str:
+    return f"{v:.{digits}f}".replace("-", "\u2212")          # the card prints a typographic minus
+
+
+def test_card_metric_table_matches_metrics():
     res = json.loads((ml.RESULTS / "metrics.json").read_text())["targets"]
-    card = (ml.ROOT / "MODEL_CARD.md").read_text(encoding="utf-8")
-    report = (ml.RESULTS / "report.md").read_text(encoding="utf-8")
+    card = _card()
+    label = {"climatology": "climatology", "linear": "ridge", "gradient_boosting": "gradient boosting"}
     for target, r in res.items():
         for name, m in r["test"].items():
-            assert f"{m['rmse']:.2f}" in card and f"{m['rmse']:.2f}" in report, (target, name)
-            assert f"{abs(m['r2']):.3f}" in card, (target, name)
-        assert f"{r['sensitivity_gradient_boosting_without_blh']['r2']:.3f}" in card
+            cells = [_num(m["r2"], 3), _num(m["rmse"], 2), _num(m["mae"], 2)]
+            lab = label[name]
+            if name == "gradient_boosting":
+                lab, cells = f"**{lab}**", [f"**{c}**" for c in cells]
+            assert f"| {target} | {lab} | " + " | ".join(cells) + " |" in card, (target, name)
+        gb = r["test"]["gradient_boosting"]["r2"]
+        assert f"{gb:.2f} ({target})" in card                                   # headline test R²
+        assert abs(r["train"]["gradient_boosting"]["r2"] - 0.90) < 0.01         # "R² ≈ 0.90" on 2023
+        sens = r["sensitivity_gradient_boosting_without_blh"]["r2"]
+        assert f"{target} R² {sens:.3f}" in card
+    share = {round(100 * r["test_blh_missing_hours"] / r["test"]["gradient_boosting"]["n"]) for r in res.values()}
+    assert share == {46} and "46% of the test hours" in card
+
+
+def test_card_comparison_matches_report():
+    """The §3 table is copied from report.md, and the prose quotes the same numbers."""
+    report = (ml.RESULTS / "report.md").read_text(encoding="utf-8")
+    card = _card()
+    rows = {}
+    for line in report.split("## Wind and stability response")[1].splitlines():
+        if line.startswith("| ") and ("gradient boosting" in line or "Field model" in line):
+            assert line in card, line
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            rows[cells[0]] = cells[1:]                     # wind 1, 6, 9, A, F, F/A
+    no2, pm10 = rows["NO2, gradient boosting"], rows["PM10, gradient boosting"]
+    loc, tot = rows["Field model, local sources"], rows["Field model, incl. background"]
+    assert f"{no2[1]} and {no2[2]} at 6 and 9 m/s, against {loc[1]} and {loc[2]}" in card
+    assert f"rises by {round(100 * (float(loc[0]) - 1))}%" in card
+    assert f"NO2 F/A {no2[5]} against {loc[5]}" in card
+    assert f"(F/A {pm10[5]}; {pm10[2]} at 9 m/s)" in card and f"(F/A {tot[5]}; {tot[2]} at 9 m/s)" in card
+    phys = json.loads((ml.RESULTS / "metrics.json").read_text())["physical_response"]
+    rng = phys["local_f_over_a_by_direction"]
+    assert f"ranges from {rng['min']:.2f} to {rng['max']:.2f}" in card
+
+
+def test_card_data_shift_numbers(table):
+    card = _card()
+    by_year = table.groupby(table.index.year)
+    veh = by_year["traffic_vehicles"].mean()
+    y0, y1 = params.get("ml.train_year"), params.get("ml.test_year")
+    assert f"from {veh[y0]:.0f} to {veh[y1]:.0f} vehicles per hour" in card
+    assert f"(+{round(100 * (veh[y1] / veh[y0] - 1))}%)" in card
+    no2 = by_year["NO2"].mean()
+    assert f"Mean NO2 rises from {no2[y0]:.1f} to {no2[y1]:.1f}" in card
+    cov = by_year["traffic_vehicles"].apply(lambda v: v.notna().mean())
+    assert f"coverage {100 * cov[y0]:.0f}% in {y0}, {100 * cov[y1]:.0f}% in {y1}" in card

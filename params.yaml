@@ -543,5 +543,6 @@ ml:
   pd_sample: {value: 3000, unit: rows, assumption: true, note: "Test rows used for brute-force partial dependence"}
   pd_wind_grid: {value: [0.5, 10.0, 39], unit: "[min m/s, max m/s, n]", assumption: true, note: "Wind grid shared by the data-driven and physical response curves (0.25 m/s step)"}
   pd_stability_grid: {value: [0.0, 5.0, 21], unit: "[min, max, n] (A=0 … F=5)", assumption: true, note: "Fractional Pasquill index grid"}
+  phys_direction_bins: {value: 36, unit: count, assumption: true, note: "Wind-direction bins (10°) over which the field-model response is averaged, weighted by the observed test-year ERA5 direction frequency at the station; matches the partial-dependence average over observed directions"}
   response_ref_wind_ms: {value: 3.0, unit: m/s, assumption: true, note: "Reference wind for normalised response curves (close to the 2021–2025 mean of 3.6 m/s)"}
   response_ref_stability: {value: 3.0, unit: index, source: "Neutral class D = 3 (Pasquill)"}

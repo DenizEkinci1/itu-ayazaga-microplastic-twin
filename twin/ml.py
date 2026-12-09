@@ -48,6 +48,8 @@ DAY_TYPES = ("weekday", "saturday", "sunday_or_holiday")
 SATURDAY, SUNDAY = 5, 6
 HOURS_PER_DAY = field.HOURS_PER_DAY
 REPORT_WIND_MS = (1.0, 6.0, 9.0)
+FULL_TURN_DEG = 360.0
+WEIGHT_DIGITS = 6          # direction weights stored in metrics.json
 SHOW, DIGITS = 3, 3          # console/error output only
 MODEL_NAMES = ("climatology", "linear", "gradient_boosting")
 
@@ -183,10 +185,22 @@ def pd_curve(model, X: pd.DataFrame, feature: str, grid: np.ndarray) -> np.ndarr
     return np.asarray(res["average"][0], float)
 
 
+def direction_weights() -> tuple[np.ndarray, np.ndarray]:
+    """Bin centres (deg, meteorological 'from') and frequencies of the observed test-year ERA5 wind direction."""
+    n = params.get("ml.phys_direction_bins")
+    era = ml_data.load_era5()
+    d = era.loc[era.index.year == params.get("ml.test_year"), "wind_direction_10m"].to_numpy() % FULL_TURN_DEG
+    width = FULL_TURN_DEG / n
+    counts = np.bincount(np.floor(d / width).astype(int) % n, minlength=n)
+    return (np.arange(n) + 1 / 2) * width, counts / counts.sum()
+
+
 def physical_response() -> dict:
     """Field-model response at the Maslak station location. Base: the mid-range slider scenario built from
     params.yaml only (reproducible from a fresh clone; the 2025 outputs are not needed). Wind is varied at the
-    reference stability, stability at the reference wind, so neither curve mixes in the other variable."""
+    reference stability, stability at the reference wind, so neither curve mixes in the other variable. Each
+    value is the average over wind directions weighted by the observed test-year direction frequency, like the
+    data model's partial dependence, which averages over the observed directions."""
     ref_u = params.get("ml.response_ref_wind_ms")
     ref_class = field.STABILITY[int(params.get("ml.response_ref_stability"))]
     base = dataclasses.replace(field.fallback_scenario(), label="mid-range sliders (params.yaml)")
@@ -194,15 +208,25 @@ def physical_response() -> dict:
     model = field.Model()
     model.set_points(pd.DataFrame([{"id": 0, "name": st["name"], "lat": st["lat"], "lon": st["lon"]}]))
 
-    def at(**kw) -> tuple[float, float]:
-        p = model.evaluate(dataclasses.replace(base, **kw)).points.iloc[0]
-        return float(p["mp_true"]), float(p["mp_true"] - p[field.BACKGROUND])
+    dirs, weights = direction_weights()
+
+    def by_dir(**kw) -> np.ndarray:
+        """(total, local) for every direction bin, shape (n_bins, 2)."""
+        out = []
+        for d in dirs:
+            p = model.evaluate(dataclasses.replace(base, wind_dir_deg=float(d), **kw)).points.iloc[0]
+            out.append((float(p["mp_true"]), float(p["mp_true"] - p[field.BACKGROUND])))
+        return np.array(out)
 
     wind = _grid("ml.pd_wind_grid")
-    w = np.array([at(wind_ms=float(u), stability=ref_class) for u in wind])
     letters = list(field.STABILITY)
-    s = np.array([at(stability=c, wind_ms=ref_u) for c in letters])
-    return {"scenario": base.label, "wind_curve_stability": ref_class, "stability_curve_wind_ms": ref_u, "wind_grid": wind.tolist(), "wind_total": w[:, 0].tolist(),
+    w_all = np.array([by_dir(wind_ms=float(u), stability=ref_class) for u in wind])       # (wind, dir, 2)
+    s_all = np.array([by_dir(stability=c, wind_ms=ref_u) for c in letters])               # (class, dir, 2)
+    w, s = np.tensordot(w_all, weights, axes=(1, 0)), np.tensordot(s_all, weights, axes=(1, 0))
+    fa_local_by_dir = s_all[-1, :, 1] / s_all[0, :, 1]
+    return {"scenario": base.label, "wind_curve_stability": ref_class, "stability_curve_wind_ms": ref_u,
+            "direction_bins_deg": dirs.tolist(), "direction_weights": weights.round(WEIGHT_DIGITS).tolist(),
+            "local_f_over_a_by_direction": {"min": float(fa_local_by_dir.min()), "max": float(fa_local_by_dir.max())}, "wind_grid": wind.tolist(), "wind_total": w[:, 0].tolist(),
             "wind_local": w[:, 1].tolist(), "stability_grid": list(range(len(letters))),
             "stability_total": s[:, 0].tolist(), "stability_local": s[:, 1].tolist()}
 
@@ -238,14 +262,19 @@ def _report(res: dict, phys: dict) -> str:
               f"Ratios relative to the reference (wind {ref_u} m/s, stability {phys['wind_curve_stability']}). "
               f"Physical model: field model at the Maslak station location, scenario {phys['scenario']}; wind "
               f"varied at stability {phys['wind_curve_stability']}, stability varied at "
-              f"{phys['stability_curve_wind_ms']} m/s. Data model: partial dependence, other features at their "
-              "observed 2024 values.", "",
-              "| Curve | wind 1 m/s | wind 6 m/s | wind 9 m/s | stability A | stability F |", "|---|---|---|---|---|---|"]
+              f"{phys['stability_curve_wind_ms']} m/s, each averaged over wind direction weighted by the observed "
+              f"{params.get('ml.test_year')} ERA5 direction frequency ({len(phys['direction_bins_deg'])} bins). "
+              "Data model: partial dependence, other features (including wind direction) at their observed "
+              f"{params.get('ml.test_year')} values. Field-model local F/A for single directions ranges from "
+              f"{phys['local_f_over_a_by_direction']['min']:.2f} to {phys['local_f_over_a_by_direction']['max']:.2f}.", "",
+              "| Curve | wind 1 m/s | wind 6 m/s | wind 9 m/s | stability A | stability F | F/A |",
+              "|---|---|---|---|---|---|---|"]
     wind_pts, stab_pts = REPORT_WIND_MS, (0, len(field.STABILITY) - 1)
 
     def row(label, wg, wc, sg, sc):
         wn, sn = ml_plots.normalised(np.asarray(wc), np.asarray(wg), ref_u), ml_plots.normalised(np.asarray(sc), np.asarray(sg, float), ref_s)
         vals = [np.interp(u, wg, wn) for u in wind_pts] + [np.interp(s, sg, sn) for s in stab_pts]
+        vals.append(vals[-1] / vals[-2])
         return f"| {label} | " + " | ".join(f"{v:.2f}" for v in vals) + " |"
 
     for target, r in res.items():

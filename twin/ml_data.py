@@ -14,11 +14,13 @@ atomically (.part, then rename).
 from __future__ import annotations
 
 import hashlib
+import http.client
 import io
 import json
 import shutil
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -47,16 +49,26 @@ def _span() -> tuple[pd.Timestamp, pd.Timestamp]:
     return pd.Timestamp(params.get("ml.start")), pd.Timestamp(params.get("ml.end"))
 
 
-def _get_retry(url: str) -> bytes:
+HTTP_CLIENT_ERROR, HTTP_SERVER_ERROR = 400, 500
+
+
+def _get_json(url: str):
+    """GET and parse JSON, retrying transient failures (network, timeouts, truncated bodies, 5xx, a text page
+    instead of JSON). Client errors (4xx) are not retried."""
     attempts = params.get("ml.request_attempts")
     for i in range(attempts):
         try:
-            return _get(url)
-        except OSError as e:          # URLError, HTTPError, timeouts
+            return json.loads(_get(url))
+        except urllib.error.HTTPError as e:
+            if HTTP_CLIENT_ERROR <= e.code < HTTP_SERVER_ERROR or i == attempts - 1:
+                raise
+            err = e
+        except (OSError, http.client.HTTPException, json.JSONDecodeError) as e:
             if i == attempts - 1:
                 raise
-            print(f"  retry {i + 1} after {type(e).__name__}: {e}", flush=True)
-            time.sleep(params.get("ml.request_pause_s") * (i + 1))
+            err = e
+        print(f"  retry {i + 1} after {type(err).__name__}: {err}", flush=True)
+        time.sleep(params.get("ml.request_pause_s") * (i + 1))
     raise AssertionError("unreachable")
 
 
@@ -73,7 +85,7 @@ def fetch_aq() -> None:
         t2 = min(t + step, end)
         q = urllib.parse.urlencode({"StationId": st["id"], "StartDate": t.strftime(AQ_TIME_FORMAT),
                                     "EndDate": t2.strftime(AQ_TIME_FORMAT)})
-        for rec in json.loads(_get_retry(f"{params.get('ml.aq_api')}?{q}")):
+        for rec in _get_json(f"{params.get('ml.aq_api')}?{q}"):
             conc = rec.get("Concentration") or {}
             rows.append({"time": rec["ReadTime"], **{p: conc.get(p) for p in pollutants}})
         time.sleep(params.get("ml.request_pause_s"))
@@ -95,11 +107,11 @@ def fetch_era5() -> None:
         "wind_speed_unit": "ms",
         "timezone": params.get("meta.timezone"),
     })
-    _save(ERA5, json.loads(_get_retry(f"https://archive-api.open-meteo.com/v1/archive?{q}")))
+    _save(ERA5, _get_json(f"https://archive-api.open-meteo.com/v1/archive?{q}"))
 
 
 def fetch_holidays_2023() -> None:
-    _save(HOLIDAYS_2023, json.loads(_get(params.get("ml.holidays_source").format(year=_span()[0].year))))
+    _save(HOLIDAYS_2023, _get_json(params.get("ml.holidays_source").format(year=_span()[0].year)))
 
 
 def _months() -> list[str]:
@@ -120,10 +132,11 @@ def _traffic_month(month: str, url: str, cells: set[str]) -> None:
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=params.get("fetch.http_timeout_s")) as r:
         for raw in r:
-            parts = raw.decode("utf-8-sig").strip().split(",")
+            line = raw.decode("utf-8-sig")
+            parts = [f.strip().strip('"') for f in line.strip().split(",")]
             if len(parts) == IBB_CSV_FIELDS and parts[IBB_GEOHASH_COL] in cells:
-                buf.write(",".join([parts[0].strip('"')] + parts[IBB_GEOHASH_COL:]) + "\n")
-            elif len(parts) != IBB_CSV_FIELDS and any(c in raw.decode("utf-8-sig") for c in cells):
+                buf.write(",".join([parts[0]] + parts[IBB_GEOHASH_COL:]) + "\n")
+            elif len(parts) != IBB_CSV_FIELDS and any(c in line for c in cells):
                 malformed += 1
     if malformed:                     # lines of a wanted cell that do not parse are reported, not dropped silently
         print(f"  {month}: warning: {malformed} malformed lines for the wanted cells were skipped", flush=True)
@@ -134,7 +147,7 @@ def _traffic_month(month: str, url: str, cells: set[str]) -> None:
 def fetch_traffic() -> None:
     cells = set(params.get("ml.traffic_cells").values())
     parts = _parts_dir(cells)
-    res = json.loads(_get_retry(params.get("traffic.ckan_package")))["result"]["resources"]
+    res = _get_json(params.get("traffic.ckan_package"))["result"]["resources"]
     urls = {}
     for m in _months():
         found = [r["url"] for r in res if r["url"].endswith(f"traffic_density_{m}.csv")]
