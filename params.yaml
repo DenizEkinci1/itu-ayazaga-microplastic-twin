@@ -472,3 +472,74 @@ field:
     unit: "[min, max, step]"
     assumption: true
     note: "Slider ranges cover the observed range of the 2025 block inputs (wind 0.16–8.5 m/s, RH 16–100%, campus vehicles ≤1086 vehicles/h, pollen ≤594 grains/m³) and literature upper bounds; if there is no rain record before 2025, dry days = slider maximum"
+
+ml:
+  station:
+    value: {id: "6b7a9840-1e13-4045-a79d-0f881c4852ad", ibb_code: "0134017", name: "Maslak", lat: 41.10007, lon: 29.02450, elevation_m: 70}
+    unit: mixed
+    source: "İBB GetAQIStations and the SİM station list (research/ayazaga_air_quality_survey.md §1); suburban background station ≈0.55 km south of the campus reference point"
+  aq_api: {value: "https://api.ibb.gov.tr/havakalitesi/OpenDataPortalHandler/GetAQIByStationId", unit: url, source: "İBB Open Data Portal — Air Quality Station Measurement Results Web Service (İBB Open Data Licence)"}
+  aq_chunk_days: {value: 7, unit: days, source: "research/ayazaga_air_quality_survey.md §6: a 7-day range returns JSON, a 20-day range returned text"}
+  aq_pollutants: {value: [PM10, SO2, O3, NO2, CO], unit: "-", source: "Concentration fields returned by the İBB API (no PM2.5)"}
+  request_pause_s: {value: 0.3, unit: s, assumption: true, note: "Pause between API requests (polite use, operational)"}
+  start: {value: "2023-01-01", unit: date, source: "Contract: train on 2023, test on 2024"}
+  end: {value: "2024-12-31", unit: date, source: "Contract: train on 2023, test on 2024"}
+  train_year: {value: 2023, unit: year, source: "Contract (time split)"}
+  test_year: {value: 2024, unit: year, source: "Contract (time split)"}
+  targets: {value: [PM10, NO2], unit: µg/m³, source: "Contract: PM10 primary target, NO2 as a traffic-signal check"}
+  era5_variables:
+    value: [temperature_2m, relative_humidity_2m, precipitation, wind_speed_10m, wind_direction_10m, boundary_layer_height, shortwave_radiation, cloud_cover]
+    unit: "-"
+    source: "Open-Meteo Historical Weather API (ERA5), https://open-meteo.com/en/docs/historical-weather-api"
+  era5_model: {value: era5, unit: "-", source: "Open-Meteo Historical Weather API `models=era5` (ERA5 only, no blending with other models). At download (Dec 2026) boundary_layer_height was missing for 1 Jan–30 Jun 2024 (4,368 h) in this archive; see MODEL_CARD.md"}
+  traffic_months_from: {value: "2023-01", unit: YYYY-MM, source: "İBB Hourly Traffic Density Data Set: monthly files for every month of 2023 and 2024 (CKAN package listing)"}
+  traffic_months_to: {value: "2024-12", unit: YYYY-MM, source: "Same"}
+  traffic_cells:
+    value: {station: sxk9u6, south: sxk9u3, east: sxk9ud, southeast: sxk9u9, ari_gate: sxk9u7}
+    unit: geohash-6
+    source: "Computed with twin.points.geohash. The Maslak station (41.10007, 29.02450) lies in sxk9u6 at its southern edge; the other cells are its neighbours with the distance from the station to the nearest cell edge: sxk9u3 24 m, sxk9ud 116 m, sxk9u9 118 m, sxk9u7 587 m (Arı Gate main-road cell, traffic.mainroad_cell)"
+  traffic_cell_order:
+    value: [station, south, east, southeast, ari_gate]
+    unit: "-"
+    source: "Ordered by distance from the station to the cell (see traffic_cells)"
+    note: "The İBB data set has no records for the station's own cell sxk9u6 (none in 2023, 2024 or January 2025). The model uses the first cell in this order whose hourly coverage reaches traffic_min_coverage in both years"
+  traffic_attempts: {value: 4, unit: count, assumption: true, note: "Download rounds for monthly traffic files (the server times out under load); finished months are kept"}
+  traffic_min_coverage: {value: 0.8, unit: fraction of hours, assumption: true, note: "Minimum share of hours with a traffic record, per year, for a cell to be used"}
+  traffic_parallel_downloads: {value: 4, unit: count, assumption: true, note: "Concurrent monthly CSV downloads (operational)"}
+  holidays_source: {value: "https://date.nager.at/api/v3/PublicHolidays/{year}/TR", unit: url, source: "Nager.Date public holidays of Türkiye"}
+  academic_terms:
+    value:
+      - {start: "2023-01-01", end: "2023-01-01", term: term_break}
+      - {start: "2023-01-02", end: "2023-01-15", term: exam}
+      - {start: "2023-01-16", end: "2023-02-19", term: term_break}
+      - {start: "2023-02-20", end: "2023-05-26", term: lecture}
+      - {start: "2023-05-27", end: "2023-06-01", term: term_break}
+      - {start: "2023-06-02", end: "2023-06-14", term: exam}
+      - {start: "2023-06-15", end: "2023-10-01", term: summer}
+      - {start: "2023-10-02", end: "2024-01-07", term: lecture}
+      - {start: "2024-01-08", end: "2024-01-26", term: exam}
+      - {start: "2024-01-27", end: "2024-02-11", term: term_break}
+      - {start: "2024-02-12", end: "2024-04-07", term: lecture}
+      - {start: "2024-04-08", end: "2024-04-12", term: term_break}
+      - {start: "2024-04-13", end: "2024-05-26", term: lecture}
+      - {start: "2024-05-27", end: "2024-06-14", term: exam}
+      - {start: "2024-06-15", end: "2024-09-29", term: summer}
+      - {start: "2024-09-30", end: "2024-11-17", term: lecture}
+      - {start: "2024-11-18", end: "2024-11-22", term: term_break}
+      - {start: "2024-11-23", end: "2024-12-31", term: lecture}
+    unit: date
+    source: "İTÜ undergraduate academic calendars: 2022-23 (sis.itu.edu.tr …/takvim2023/lisans-akademik-takvimi.php), 2023-24 and 2024-25 (takvim.sis.itu.edu.tr, akademikyil=297 and 2, takvimadi=15). Exam spans include make-up and graduation design project exams; summer school is not modelled"
+    note: "Spring 2023 started on 20 Feb 2023 by distance education after the 6 Feb 2023 earthquakes (YÖK decision); from 3 Apr 2023 students could also attend in person. The term label is unchanged; see MODEL_CARD.md"
+  gbm:
+    value: {learning_rate: 0.05, max_iter: 400, max_leaf_nodes: 31, min_samples_leaf: 40, l2_regularization: 1.0, early_stopping: false, random_state: 20230101}
+    unit: "-"
+    assumption: true
+    note: "Fixed HistGradientBoostingRegressor settings chosen before training (common defaults with a lower learning rate); not tuned on the 2024 test set"
+  ridge_alpha: {value: 1.0, unit: "-", assumption: true, note: "Ridge penalty of the linear baseline on standardised features; fixed before training"}
+  permutation_repeats: {value: 10, unit: count, assumption: true, note: "Permutation-importance repeats on the 2024 test set"}
+  random_state: {value: 20230101, unit: "-", assumption: true, note: "Seed for permutation importance and partial-dependence subsampling"}
+  pd_sample: {value: 3000, unit: rows, assumption: true, note: "Test rows used for brute-force partial dependence"}
+  pd_wind_grid: {value: [0.5, 10.0, 39], unit: "[min m/s, max m/s, n]", assumption: true, note: "Wind grid shared by the data-driven and physical response curves (0.25 m/s step)"}
+  pd_stability_grid: {value: [0.0, 5.0, 21], unit: "[min, max, n] (A=0 … F=5)", assumption: true, note: "Fractional Pasquill index grid"}
+  response_ref_wind_ms: {value: 3.0, unit: m/s, assumption: true, note: "Reference wind for normalised response curves (close to the 2021–2025 mean of 3.6 m/s)"}
+  response_ref_stability: {value: 3.0, unit: index, source: "Neutral class D = 3 (Pasquill)"}
