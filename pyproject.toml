@@ -20,6 +20,7 @@ dependencies = [
     "trame-vuetify>=3.2.6",
     "trame-pyvista>=0.1.1",
     "scikit-learn>=1.9.1",
+    "joblib>=1.6.0",
 ]
 
 [dependency-groups]

@@ -69,7 +69,7 @@ A separate, data-driven model trained on **real** hourly measurements from the �
 uv run python -m twin.ml
 ```
 
-- Downloads and caches the inputs on first run (`uv run python -m twin.ml_data`): İBB hourly PM10/NO2 2023–2024, ERA5 meteorology (Open-Meteo), İBB hourly traffic, public holidays and the İTÜ academic calendar.
+- Downloads and caches the inputs on first run (`uv run python -m twin.ml_data`): İBB hourly PM10/NO2 2023–2024, ERA5 meteorology (Open-Meteo), İBB hourly traffic and public holidays. The İTÜ academic calendar is recorded in `params.yaml` with its sources.
 - Trains on 2023 and tests on 2024: a climatology baseline, a ridge-regression baseline and a gradient-boosting model, for PM10 (primary) and NO2 (traffic check). No lagged pollutant values are used.
 - Writes the trained models and their metadata (features, training period, sha256) to `models/`, and metrics, permutation importance, partial-dependence curves and the comparison with the physical field model to [`results/maslak_model/`](results/maslak_model/report.md).
 - **PM10 is a proxy for coarse airborne particles, not a microplastic measurement.** Data, features, results and limitations: [`MODEL_CARD.md`](MODEL_CARD.md).

@@ -40,9 +40,16 @@ def _get(url: str) -> bytes:
         return r.read()
 
 
-def _save(path: Path, obj) -> None:
+def _write_atomic(path: Path, text: str) -> None:
+    """Write to a .part file and rename, so an interrupted write never looks like a finished cache file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp = path.with_name(path.name + ".part")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
+def _save(path: Path, obj) -> None:
+    _write_atomic(path, json.dumps(obj, ensure_ascii=False, indent=1))
 
 
 def _span() -> tuple[str, str]:

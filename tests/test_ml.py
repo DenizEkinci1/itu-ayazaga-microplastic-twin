@@ -25,6 +25,16 @@ def test_features_contain_no_pollutant_or_lag():
     assert not {"lag", "rolling", "prev", "previous"} & words
 
 
+def test_features_do_not_depend_on_targets(table, monkeypatch):
+    """Perturbing every pollutant value must leave the feature columns unchanged."""
+    aq = ml.ml_data.load_aq()
+    noisy = aq * 3.0 + 17.0
+    monkeypatch.setattr(ml.ml_data, "load_aq", lambda: noisy)
+    other = ml.build_table()
+    pd.testing.assert_frame_equal(table[ml.FEATURES], other[ml.FEATURES])
+    assert not table["PM10"].equals(other["PM10"])
+
+
 def test_dry_days_use_only_the_past():
     idx = pd.date_range("2023-03-01", periods=240, freq="h")
     rain = pd.Series(0.0, index=idx)
@@ -54,12 +64,16 @@ def test_feature_table_shape(table):
     assert table.attrs["traffic_cell"] in params.get("ml.traffic_cell_order")
 
 
-def test_gradient_boosting_is_deterministic(table):
-    train, test = ml.split(table, "PM10")
-    sub = train.iloc[::4]
-    p1 = ml.gbm_model().fit(sub[ml.FEATURES], sub["PM10"]).predict(test[ml.FEATURES])
-    p2 = ml.gbm_model().fit(sub[ml.FEATURES], sub["PM10"]).predict(test[ml.FEATURES])
-    assert np.array_equal(p1, p2)
+def test_refit_reproduces_committed_model(table):
+    """A fresh fit on the full 2023 data gives exactly the committed model's 2024 predictions."""
+    meta = json.loads(ml.METADATA.read_text(encoding="utf-8"))
+    target = params.get("ml.targets")[0]
+    train, test = ml.split(table, target)
+    path = ml.MODELS / meta["models"][target]["file"]
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == meta["models"][target]["sha256"]
+    committed = joblib.load(path).predict(test[ml.FEATURES])
+    fresh = ml.gbm_model().fit(train[ml.FEATURES], train[target]).predict(test[ml.FEATURES])
+    assert np.array_equal(committed, fresh)
 
 
 def test_report_compares_all_models():
@@ -87,4 +101,18 @@ def test_committed_models_match_metadata_and_report(table):
         got = ml.metrics(test[target], model.predict(test[ml.FEATURES]))
         want = res[target]["test"]["gradient_boosting"]
         assert got["n"] == want["n"]
-        assert got["rmse"] == pytest.approx(want["rmse"], rel=1e-9)
+        for k in ("r2", "rmse", "mae"):
+            assert got[k] == pytest.approx(want[k], rel=1e-9), (target, k)
+        assert m["test_metrics"] == want
+
+
+def test_documents_quote_the_committed_metrics():
+    """README/MODEL_CARD/report numbers come from metrics.json (rounded as printed)."""
+    res = json.loads((ml.RESULTS / "metrics.json").read_text())["targets"]
+    card = (ml.ROOT / "MODEL_CARD.md").read_text(encoding="utf-8")
+    report = (ml.RESULTS / "report.md").read_text(encoding="utf-8")
+    for target, r in res.items():
+        for name, m in r["test"].items():
+            assert f"{m['rmse']:.2f}" in card and f"{m['rmse']:.2f}" in report, (target, name)
+            assert f"{abs(m['r2']):.3f}" in card, (target, name)
+        assert f"{r['sensitivity_gradient_boosting_without_blh']['r2']:.3f}" in card

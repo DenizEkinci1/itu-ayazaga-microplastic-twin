@@ -88,13 +88,14 @@ def build_table() -> pd.DataFrame:
     """One row per local hour 2023-01-01 00:00 … 2024-12-31 23:00 with features and targets (NaN if missing)."""
     start, end = (pd.Timestamp(params.get(k)) for k in ("ml.start", "ml.end"))
     idx = pd.date_range(start, end + pd.Timedelta(days=1), freq="h", inclusive="left", name="time")
-    era = ml_data.load_era5().reindex(idx)
+    full = ml_data.load_era5()
+    era = full.reindex(idx)
     df = era[ERA5_FEATURES].copy()
     rad = np.radians(era["wind_direction_10m"])
     df["wind_dir_sin"], df["wind_dir_cos"] = np.sin(rad), np.cos(rad)
     df["stability_index"] = [field.auto_stability_index(w, s, c) for w, s, c in
                              zip(era["wind_speed_10m"], era["shortwave_radiation"], era["cloud_cover"])]
-    df["dry_days"] = _dry_days(era["precipitation"])
+    df["dry_days"] = _dry_days(full["precipitation"]).reindex(idx)      # spin-up rows before ml.start
     tr = ml_data.load_traffic().reindex(idx)
     cell = traffic_cell(tr)
     df["traffic_vehicles"], df["traffic_speed"] = tr[f"{cell}_vehicles"], tr[f"{cell}_speed"]
@@ -183,12 +184,12 @@ def pd_curve(model, X: pd.DataFrame, feature: str, grid: np.ndarray) -> np.ndarr
 
 
 def physical_response() -> dict:
-    """Field-model response at the Maslak station location to wind speed and stability, all other inputs fixed
-    at the default 2025 block (or the manual fallback scenario when the 2025 outputs are not built)."""
-    try:
-        base = field.default_scenario()
-    except (FileNotFoundError, KeyError):
-        base = field.fallback_scenario()
+    """Field-model response at the Maslak station location. Base: the mid-range slider scenario built from
+    params.yaml only (reproducible from a fresh clone; the 2025 outputs are not needed). Wind is varied at the
+    reference stability, stability at the reference wind, so neither curve mixes in the other variable."""
+    ref_u = params.get("ml.response_ref_wind_ms")
+    ref_class = field.STABILITY[int(params.get("ml.response_ref_stability"))]
+    base = dataclasses.replace(field.fallback_scenario(), label="mid-range sliders (params.yaml)")
     st = params.get("ml.station")
     model = field.Model()
     model.set_points(pd.DataFrame([{"id": 0, "name": st["name"], "lat": st["lat"], "lon": st["lon"]}]))
@@ -198,10 +199,10 @@ def physical_response() -> dict:
         return float(p["mp_true"]), float(p["mp_true"] - p[field.BACKGROUND])
 
     wind = _grid("ml.pd_wind_grid")
-    w = np.array([at(wind_ms=float(u)) for u in wind])
+    w = np.array([at(wind_ms=float(u), stability=ref_class) for u in wind])
     letters = list(field.STABILITY)
-    s = np.array([at(stability=c) for c in letters])
-    return {"scenario": base.label, "wind_grid": wind.tolist(), "wind_total": w[:, 0].tolist(),
+    s = np.array([at(stability=c, wind_ms=ref_u) for c in letters])
+    return {"scenario": base.label, "wind_curve_stability": ref_class, "stability_curve_wind_ms": ref_u, "wind_grid": wind.tolist(), "wind_total": w[:, 0].tolist(),
             "wind_local": w[:, 1].tolist(), "stability_grid": list(range(len(letters))),
             "stability_total": s[:, 0].tolist(), "stability_local": s[:, 1].tolist()}
 
@@ -234,8 +235,11 @@ def _report(res: dict, phys: dict) -> str:
         lines.append(f"- **{target}:** " + ", ".join(f"{k} {v:.3f}" for k, v in top))
     ref_u, ref_s = params.get("ml.response_ref_wind_ms"), params.get("ml.response_ref_stability")
     lines += ["", "## Wind and stability response: data model vs physical field model", "",
-              f"Ratios relative to the reference (wind {ref_u} m/s, stability D). Physical model: field model "
-              f"at the Maslak station location, scenario {phys['scenario']}.", "",
+              f"Ratios relative to the reference (wind {ref_u} m/s, stability {phys['wind_curve_stability']}). "
+              f"Physical model: field model at the Maslak station location, scenario {phys['scenario']}; wind "
+              f"varied at stability {phys['wind_curve_stability']}, stability varied at "
+              f"{phys['stability_curve_wind_ms']} m/s. Data model: partial dependence, other features at their "
+              "observed 2024 values.", "",
               "| Curve | wind 1 m/s | wind 6 m/s | wind 9 m/s | stability A | stability F |", "|---|---|---|---|---|---|"]
     wind_pts, stab_pts = REPORT_WIND_MS, (0, len(field.STABILITY) - 1)
 
@@ -288,7 +292,8 @@ def run() -> dict:
         joblib.dump(gbm, path)
         meta_models[target] = {"file": path.name, "sha256": _sha256(path), "test_metrics": res[target]["test"]["gradient_boosting"]}
     phys = physical_response()
-    json.dump({"targets": res, "physical_response": phys}, (RESULTS / "metrics.json").open("w"), indent=1)
+    (RESULTS / "metrics.json").write_text(json.dumps({"targets": res, "physical_response": phys}, indent=1) + "\n",
+                                          encoding="utf-8")
     (RESULTS / "report.md").write_text(_report(res, phys), encoding="utf-8")
     ml_plots.responses({t: r["curves"] for t, r in res.items()}, phys, RESULTS)
     ml_plots.importance({t: r["importance"] for t, r in res.items()}, RESULTS)
@@ -298,6 +303,7 @@ def run() -> dict:
                              "geohash": params.get("ml.traffic_cells")[table.attrs["traffic_cell"]]}, "categorical_features": CATEGORICAL,
             "academic_term_codes": dict(enumerate(TERMS)), "train_year": params.get("ml.train_year"),
             "test_year": params.get("ml.test_year"), "gbm_params": params.get("ml.gbm"),
+            "era5_grid_point": ml_data.era5_grid_point(),
             "sklearn_version": sklearn.__version__, "models": meta_models,
             "warning": "Pickled scikit-learn models: load only from a trusted source, with the same scikit-learn version."}
     METADATA.write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

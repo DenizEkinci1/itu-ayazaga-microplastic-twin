@@ -52,25 +52,32 @@
   "early_stopping": false,
   "random_state": 20230101
  },
+ "era5_grid_point": {
+  "latitude": 41.0,
+  "longitude": 29.0,
+  "elevation": 76.0,
+  "timezone": "Europe/Istanbul",
+  "utc_offset_seconds": 10800
+ },
  "sklearn_version": "1.9.1",
  "models": {
   "PM10": {
    "file": "maslak_pm10_gradient_boosting.joblib",
-   "sha256": "2ef36fc6799f5b821738f3a8811ae5146f6a92c63f307f5924285eb22c45fa83",
+   "sha256": "b85f3147f4379beede9247a8dea76f48689e8258328f8222ecaa7d1b49bb2624",
    "test_metrics": {
-    "r2": 0.14483109628924795,
-    "rmse": 23.227763525135295,
-    "mae": 14.043985876187296,
+    "r2": 0.14212572342090002,
+    "rmse": 23.264475653100245,
+    "mae": 14.061316331808145,
     "n": 7924
    }
   },
   "NO2": {
    "file": "maslak_no2_gradient_boosting.joblib",
-   "sha256": "ae806f7173afba517ccadc8b5b25e40a29432a3299dc3856014322ade9371e26",
+   "sha256": "cecddea4273c371af63fa78867f007ef54cb4bb53ca1bc20279615704cb01b83",
    "test_metrics": {
-    "r2": 0.08573784198999002,
-    "rmse": 22.140561986358318,
-    "mae": 15.846442274438092,
+    "r2": 0.06856493880615544,
+    "rmse": 22.347531539743706,
+    "mae": 15.991857210226682,
     "n": 8099
    }
   }
