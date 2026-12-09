@@ -8,7 +8,7 @@
 | Targets | Hourly PM10 (primary) and NO2 (traffic check), µg/m³, as served by the İBB air-quality web service (not the ministry's monthly-validated series) |
 | Split | Train: all hours of **2023**. Test: all hours of **2024**. Hours without a target value are dropped (PM10: 8,688 train / 7,924 test; NO2: 8,631 / 8,099) |
 | Models | Climatology baseline (2023 mean by month × day type × hour), ridge regression baseline, `HistGradientBoostingRegressor` (main model) |
-| Reproduce | `uv run python -m twin.ml` from a fresh clone (uses the committed data in `data/raw/maslak/` or downloads it; ≈20 s of training on a laptop with 2 threads). `tests/test_ml.py` checks that a refit gives exactly the committed models |
+| Reproduce | `uv run python -m twin.ml` (downloads the data to `data/raw/maslak/` on first run, as the data are not distributed with the repository; ≈20 s of training on a laptop with 2 threads). `tests/test_ml.py` checks that a refit gives exactly the committed models |
 | Outputs | `models/maslak_pm10_gradient_boosting.joblib`, `models/maslak_no2_gradient_boosting.joblib`, `models/metadata.json` (features, training period, parameters, scikit-learn version, sha256); `results/maslak_model/` (metrics, report, figures) |
 
 ## 1. Features

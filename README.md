@@ -24,7 +24,16 @@ uv sync
 uv run python -m twin.build
 ```
 
-Outputs are written to `output/` (CSV, parquet, reports, plots). Raw inputs are cached in the repository under `data/raw/`. To download them again, run `uv run python -m twin.fetch --force`.
+Outputs are written to `output/` (CSV, parquet, reports, plots).
+
+**Raw input data are not included in this repository.** They come from third parties under their own licences ([`DATA_LICENSE.md`](DATA_LICENSE.md)) and are downloaded to `data/raw/` on your computer, in this order:
+
+1. `uv run python -m twin.fetch`: 2025 weather, elevation, pollen, traffic, holidays and calendar inputs.
+2. `uv run python -m twin.ml_data`: İBB Maslak air-quality, ERA5 and traffic data for the Maslak model.
+3. `uv run python -m twin.calibration`: the 2025 Maslak PM10 series the build uses for the background.
+4. `uv run python -m twin.build`.
+
+The OpenStreetMap extracts (`buildings_osm.geojson`, `osm_layers.json`, `itu_campus_boundary.json`) are exported from OpenStreetMap (Overpass API; sources and dates in `params.yaml` and [`DATA_CARD.md`](DATA_CARD.md)) and placed in `data/raw/`.
 
 - `output/csv/`: standard CSV (comma separator, dot decimal, ISO timestamps).
 - `output/csv_excel_tr/`: optional Turkish-locale copy for Excel (semicolon separator, comma decimal).

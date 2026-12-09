@@ -8,7 +8,7 @@
 | Time | **2025-04-01 → 2025-06-30** (spring) and **2025-10-01 → 2025-12-31** (winter), Europe/Istanbul, fixed UTC+3 (no daylight saving time) |
 | Resolution | The model runs **hourly** internally; the output is in **4-hour blocks** (00, 04, 08, 12, 16, 20). Concentrations are block means, counts are block totals, balances are end-of-block values |
 | Size | 183 days × 6 blocks = 1,098 blocks; point tables × 9 = 9,882 rows |
-| Reproduction | `uv run python -m twin.fetch` (once, needs network) → `uv run python -m twin.build` (offline, seed 20250401; the same seed gives byte-identical output). The build reads the committed calibration output `models/maslak_pm10_2025_hourly.csv` (`uv run python -m twin.calibration`) |
+| Reproduction | `uv run python -m twin.fetch` (once, needs network) → `uv run python -m twin.build` (offline, seed 20250401; the same seed gives byte-identical output). The raw inputs are not distributed with the repository; the build also needs `models/maslak_pm10_2025_hourly.csv`, which `uv run python -m twin.ml_data` and `uv run python -m twin.calibration` create locally |
 | Validation | `uv run pytest` and `output/reports/validation.md` (all checks PASS) |
 
 ## 1. Points

@@ -31,10 +31,10 @@ DEFAULT_PORT = 8080
 TABLES = ("meteo_points", "traffic_mainroad", "campus_population", "campus_vehicles", "pond_water")
 HYPOTHESIS = "Model estimate — testable hypothesis, not a measurement"
 TITLE = "Ayazağa Microplastic Twin · Scenario Interface"
-PRIMARY, WARN = "#1c5cab", "#a94d18"            # also --tw-primary, --tw-warn in static/app.css
+PRIMARY, WARN = "#1f4e8c", "#b4541a"            # also --tw-accent, --tw-changed in static/app.css
 CMAP = ["#fff5c2", "#ffd36b", "#f5a524", "#eb6834", "#c7381f", "#7a1a0e"]
-SOURCE_COLORS = {"traffic": "#c7381f", "campus_vehicles": "#8e6bbf", "road_dust": "#f5a524", "people": "#e0b27a",
-                 "pond": "#3987e5", "background": "#b9b4aa"}
+SOURCE_COLORS = {"traffic": "#b42318", "campus_vehicles": "#5b6b8c", "road_dust": "#e3a03a", "people": "#d8b28a",
+                 "pond": "#3b82c4", "background": "#c8c3b8"}
 SOURCE_LABELS = {"traffic": "Main-road tyres", "campus_vehicles": "Campus vehicles", "road_dust": "Road dust",
                  "people": "People", "pond": "Pond", "background": "Background"}
 WINDOW = (1180, 820)
@@ -53,36 +53,38 @@ MAX_POINTS, MAX_NAME_LEN = 30, 40
 TABLE_COLS = 4                          # number of columns of the point table (name, true, measured, actions)
 PICK_TOLERANCE = 0.0005
 
-# Slider definition: (state key, label, unit, decimals, source note shown on the info icon, is assumption)
-NEW_PARAMS_GROUP = "Under-studied parameters"
+# Slider definition: (state key, label, unit, decimals, note shown on the info icon). Groups: (title, open at start, rows)
+ASSUMED = "Assumption. "
+ADVANCED_GROUP = "Advanced parameters"
 GROUPS = [
-    ("Meteorology", "ERA5 / Open-Meteo", [
-        ("wind_ms", "Wind speed (10 m)", "m/s", 1, "Gaussian dilution C ∝ 1/U; below 1 m/s the model uses 1 m/s (calm-wind limit)", False),
-        ("wind_dir_deg", "Wind direction (from)", "°", 0, "", False),
-        ("solar_w_m2", "Solar radiation", "W/m²", 0, "", False),
-        ("cloud_pct", "Cloud cover", "%", 0, "affects night-time stability only; the daytime class comes from radiation", False),
-        ("precip_mm_h", "Precipitation", "mm/h", 1, "Λ = a·R^0.61 (Jung 2023)", False),
-        ("rh_pct", "Relative humidity", "%", 0, "", False),
-        ("temp_c", "Temperature", "°C", 1, "", False),
-        ("leaf_index", "Leaf state", "", 2, "leaf capture × canopy", False),
+    ("Meteorology", True, [
+        ("wind_ms", "Wind speed", "m/s", 1, "At 10 m. Dilution scales with 1/U; below 1 m/s the model uses 1 m/s."),
+        ("wind_dir_deg", "Wind direction", "°", 0, "Direction the wind blows from."),
+        ("solar_w_m2", "Solar radiation", "W/m²", 0, ""),
+        ("cloud_pct", "Cloud cover", "%", 0, "Affects night-time stability only; the daytime class comes from radiation."),
+        ("precip_mm_h", "Precipitation", "mm/h", 1, "Washout Λ = a·R^0.61 (Jung 2023)."),
+        ("rh_pct", "Relative humidity", "%", 0, ""),
+        ("temp_c", "Temperature", "°C", 1, ""),
+        ("leaf_index", "Leaf state", "", 2, "Leaf capture × canopy cover; 1 = full leaf."),
     ]),
-    ("Traffic and people", "İBB · simulation", [
-        ("main_traffic_veh_h", "Main-road traffic", "vehicles/h", 0, "", False),
-        ("speed_kmh", "Mean speed", "km/h", 0, "EMEP/EEA 2023 tyre-wear speed factor S_T(V)", False),
-        ("stop_go", "Stop-and-go factor (junctions)", "×", 1, "upper bound Stalnaker 1996", True),
-        ("population", "Campus population", "people", 0, "", False),
-        ("campus_vehicles_veh_h", "On-campus vehicles", "vehicles/h", 0, "", False),
+    ("Traffic and people", True, [
+        ("main_traffic_veh_h", "Main-road traffic", "veh/h", 0, ""),
+        ("speed_kmh", "Mean speed", "km/h", 0, "EMEP/EEA 2023 tyre-wear speed factor."),
+        ("stop_go", "Stop-and-go factor", "×", 1, ASSUMED + "Junction factor; upper bound from Stalnaker 1996."),
+        ("population", "Campus population", "people", 0, ""),
+        ("campus_vehicles_veh_h", "On-campus vehicles", "veh/h", 0, ""),
     ]),
-    (NEW_PARAMS_GROUP, "PARAMETERS.md §3", [
-        ("density_scale", "Building density scale λp", "×", 2, "Macdonald 1998 d, z₀ · Macdonald 2000 canopy profile", False),
-        ("dry_days", "Antecedent dry days", "days", 1, "AP-42 sL^0.91 · Egodawatta 2007 C_F · exponent b", True),
-        ("pond_water_mp_l", "Pond water MP", "MP/L", 2, "2025 pond mass balance; ≈0 contribution at realistic concentrations (the pond is a net sink)", False),
-        ("pond_flux_scale", "Pond water→air flux coefficient", "×", 0, "Monahan 1980 W(U) · coefficient", True),
-        ("pollen_m3", "Pollen load", "grains/m³", 0, "CAMS · affects the measured value only", False),
-        ("false_positive_rate", "Pollen false-positive rate", "", 3, "Nile Red · rate", True),
+    (ADVANCED_GROUP, False, [
+        ("density_scale", "Building density", "×", 2, "Scales λp; Macdonald 1998 and 2000 canopy profile."),
+        ("dry_days", "Dry days before", "days", 1, ASSUMED + "Road-dust build-up: AP-42 and Egodawatta 2007."),
+        ("pond_water_mp_l", "Pond water MP", "MP/L", 2, "From the 2025 pond mass balance; the pond is a net sink."),
+        ("pond_flux_scale", "Pond-to-air flux", "×", 0, ASSUMED + "Coefficient on Monahan 1980 W(U)."),
+        ("pollen_m3", "Pollen load", "grains/m³", 0, "CAMS; affects the measured value only."),
+        ("false_positive_rate", "Pollen false positives", "", 3, ASSUMED + "Rate at which pollen is counted as MP (Nile Red)."),
     ]),
 ]
 SLIDER_KEYS = [k for _, _, rows in GROUPS for k, *_ in rows]
+OPEN_GROUPS = [i for i, (_, is_open, _) in enumerate(GROUPS) if is_open]
 STABILITY_ITEMS = [{"title": "Automatic (SRDT / Turner)", "value": field.AUTO}] + [
     {"title": f"{c} — {d}", "value": c} for c, d in zip(field.STABILITY, (
         "very unstable", "unstable", "slightly unstable", "neutral", "slightly stable", "stable"))]
@@ -293,14 +295,11 @@ class App:
         if rows:
             mean_t, mean_m = float(r.points["mp_true"].mean()), float(r.points["mp_measured"].mean())
             ref_t, ref_m = float(ref.points["mp_true"].mean()), float(ref.points["mp_measured"].mean())
-            pollen_share = (mean_m - mean_t) / mean_m if mean_m > 0 else 0.0
             kpi = {"mean_true": _fmt(mean_t, 2), "mean_measured": _fmt(mean_m, 2),
-                   "delta_true": self._delta(mean_t, ref_t), "delta_measured": self._delta(mean_m, ref_m),
-                   "pollen": _fmt(pollen_share * PERCENT, 0)}
+                   "delta_true": self._delta(mean_t, ref_t), "delta_measured": self._delta(mean_m, ref_m)}
         else:
-            kpi = {"mean_true": "—", "mean_measured": "—", "delta_true": "", "delta_measured": "", "pollen": "—"}
-        s.kpi = {**kpi, "elapsed": _fmt(r.elapsed_s, 2),
-                 "cells": _fmt(r.true.size, 0), "lod": _fmt(field.lod_mp_m3(), 2)}
+            kpi = {"mean_true": "—", "mean_measured": "—", "delta_true": "", "delta_measured": ""}
+        s.kpi = kpi
         s.stability_now = r.stability
         s.stability_idx = (_fmt(r.stability_index_raw, 1) if not scn.calibrated
                            else f"{_fmt(r.stability_index_raw, 1)} → {_fmt(r.stability_index, 1)}")
@@ -335,14 +334,10 @@ class App:
             bh = params.get("meta.block_hours")
             self.state.when_title = f"{ts.day} {flow3d.MONTHS[ts.month]} {ts.year}"
             self.state.when_sub = (f"{DAYS[ts.dayofweek]} {ts:%H}:00–{(ts.hour + bh) % flow3d.HOURS_PER_DAY:02d}:00"
-                                   f" · stability {r.stability}{self._mode(scn)}")
+                                   f" · stability {r.stability}")
         else:
             self.state.when_title = scn.label or "Manual scenario"
-            self.state.when_sub = f"stability {r.stability}{self._mode(scn)}"
-
-    @staticmethod
-    def _mode(scn: field.Scenario) -> str:
-        return " · calibrated" if scn.calibrated else " · literature parameters"
+            self.state.when_sub = f"stability {r.stability}"
 
     # --- actions ----------------------------------------------------------------------------------
     def load_block(self):
@@ -529,36 +524,33 @@ class App:
     # --- interface ------------------------------------------------------------------------------------
     @staticmethod
     def _info(text: str, label: str):
-        """Small info button whose tooltip carries a source note or caveat (kept out of the layout)."""
+        """Info button whose tooltip carries a source note or caveat, so the panels stay free of fine print."""
         with v3.VTooltip(text=text, location="top", max_width=TOOLTIP_W):
             with v3.Template(v_slot_activator="{ props }"):
                 v3.VBtn(icon="mdi-information-outline", size="x-small", variant="text", density="compact",
                         classes="tw-info", v_bind="props", __properties=[("aria_label", "aria-label")], aria_label=label)
 
-    @staticmethod
-    def _section(title: str, aside: str = "", classes: str = ""):
+    def _section(self, title: str, info: str = "", classes: str = ""):
         section = html.Section(classes=f"tw-section {classes}".strip())
         with section:
             with html.Div(classes="tw-section-head"):
                 html.H2(title, classes="tw-h")
-                if aside:
-                    html.Span(aside, classes="tw-aside")
+                if info:
+                    self._info(info, f"About {title.lower()}")
         return section
 
-    def _slider(self, key, label, unit, nd, note, assumption):
+    def _slider(self, key, label, unit, nd, note):
         lo, hi, step = params.get("field.sliders")[key]
         changed = f"Math.abs({key} - baseline.{key}) > {step} / 2"
         with html.Div(classes="tw-param"):
             with html.Div(classes="tw-param-head"):
-                html.Span(label, classes="tw-param-label")
+                html.Span(label)
                 if note:
-                    self._info(note, f"About {label}")
-                if assumption:
-                    html.Span("assumption", classes="tw-tag")
+                    self._info(note, f"About {label.lower()}")
                 html.Span(f"{{{{ Number({key}).toLocaleString('en-US', {{minimumFractionDigits:{nd}, maximumFractionDigits:{nd}}}) }}}} {unit}",
                           classes=(f"['tw-val', {changed} ? 'changed' : '']",))
             v3.VSlider(v_model=(key,), min=lo, max=hi, step=step, hide_details=True, density="compact",
-                       color=(f"{changed} ? '{WARN}' : '{PRIMARY}'",), track_color="#d9dee6",
+                       color=(f"{changed} ? '{WARN}' : '{PRIMARY}'",), track_color="#dfe3ea",
                        thumb_size=THUMB_PX, classes=f"slider-{key}")
 
     def _build_ui(self):
@@ -566,8 +558,7 @@ class App:
             with v3.VMain(classes="tw-app"):
                 with html.Header(classes="tw-bar"):
                     html.H1("Ayazağa Microplastic Twin", classes="tw-title")
-                    html.Span("Scenario interface", classes="tw-sub")
-                    html.Span("Airborne MP ≥10–20 µm · MP/m³ · 2025", classes="tw-meta")
+                    html.Span(HYPOTHESIS, id="hypothesis", classes="tw-hyp")
                 with html.Div(classes="tw-grid"):
                     self._left()
                     self._center()
@@ -577,40 +568,43 @@ class App:
     def _left(self):
         with html.Aside(classes="tw-panel left"):
             v3.VAlert(v_if=("error",), text=("error",), type="error", variant="tonal", density="compact",
-                      classes="mt-4 tw-alert", title="2025 data could not be loaded", style="font-size:12px;overflow-wrap:anywhere")
+                      classes="ma-4 tw-alert", title="2025 data could not be loaded", style="overflow-wrap:anywhere")
             with self._section("Scenario"):
                 with html.Div(classes="tw-pick"):
                     v3.VSelect(v_model=("sel_day",), items=("day_items",), label="Day", density="compact",
                                variant="outlined", hide_details=True, disabled=("day_items.length === 0",))
-                    v3.VSelect(v_model=("sel_hour",), items=("hour_items",), label="Block", density="compact",
+                    v3.VSelect(v_model=("sel_hour",), items=("hour_items",), label="Time block", density="compact",
                                variant="outlined", hide_details=True, disabled=("hour_items.length === 0",))
                 with html.Div(classes="tw-actions"):
-                    v3.VBtn("Load from 2025 data", color=PRIMARY, variant="flat", classes="text-none flex-grow-1",
+                    v3.VBtn("Load from 2025 data", color=PRIMARY, variant="flat", classes="flex-grow-1",
                             click=self.load_block, disabled=("day_items.length === 0",))
-                    v3.VBtn("Reset to default", variant="text", color=PRIMARY, classes="text-none",
-                            click=self.load_default)
+                    v3.VBtn("Reset to default", variant="text", color=PRIMARY, click=self.load_default)
                 with html.Div(classes="tw-switch-row"):
                     v3.VSwitch(v_model=("calibrated",), color=PRIMARY, density="compact", hide_details=True, inset=True,
                                classes="calib-switch", __properties=[("aria_label", "aria-label")],
                                aria_label="Calibrated with İBB Maslak data")
-                    with html.Div(classes="tw-switch-text"):
-                        html.B("Calibrated with İBB Maslak data")
-                        html.Span("{{ calibrated ? 'Measured PM10 background, stability fitted to NO2' : "
-                                  "'Literature parameters only' }}", classes="tw-help")
-            for title, aside, rows in GROUPS:
-                with self._section(title, aside):
-                    if title == NEW_PARAMS_GROUP:
-                        with html.Div(classes="tw-param"):
-                            with html.Div(classes="tw-param-head"):
-                                html.Span("Atmospheric stability", classes="tw-param-label")
-                                self._info("EPA 2000 SRDT by day, Pasquill–Turner at night, Briggs urban σ; fractional at "
-                                           "class edges (A = 0 … F = 5). Calibrated mode moves the class towards D: the "
-                                           "index after the arrow is the one used.", "About atmospheric stability")
-                                html.Span("{{ stability_now }} · {{ stability_idx }}", classes="tw-val")
-                            v3.VSelect(v_model=("stability", self.baseline.stability), items=("stab_items", STABILITY_ITEMS),
-                                       density="compact", variant="outlined", hide_details=True, classes="mt-1 mb-2")
-                    for row in rows:
-                        self._slider(*row)
+                    html.B("Calibrated with Maslak data")
+                    self._info("On: the background follows the measured İBB Maslak PM10 and the stability effect is "
+                               "fitted to Maslak NO2. Off: literature parameters only.", "About calibration")
+            with v3.VExpansionPanels(v_model=("open_groups", OPEN_GROUPS), multiple=True, variant="accordion",
+                                     flat=True, static=True, classes="tw-groups"):
+                for i, (title, _, rows) in enumerate(GROUPS):
+                    with v3.VExpansionPanel(value=(str(i),)):
+                        v3.VExpansionPanelTitle(title)
+                        with v3.VExpansionPanelText(eager=True):
+                            if title == ADVANCED_GROUP:
+                                with html.Div(classes="tw-param"):
+                                    with html.Div(classes="tw-param-head"):
+                                        html.Span("Atmospheric stability")
+                                        self._info("Automatic: EPA 2000 SRDT by day, Pasquill–Turner at night (A = 0 … F = 5). "
+                                                   "In calibrated mode the class is moved towards D; the value after the "
+                                                   "arrow is the one used.", "About atmospheric stability")
+                                        html.Span("{{ stability_now }} · {{ stability_idx }}", classes="tw-val")
+                                    v3.VSelect(v_model=("stability", self.baseline.stability),
+                                               items=("stab_items", STABILITY_ITEMS), density="compact",
+                                               variant="outlined", hide_details=True, classes="mt-1 mb-3")
+                            for row in rows:
+                                self._slider(*row)
 
     def _center(self):
         with html.Div(classes="tw-view"):
@@ -625,24 +619,22 @@ class App:
                      click="trigger('map_click', [$event.offsetX, $event.offsetY, "
                            "$event.currentTarget.clientWidth, $event.currentTarget.clientHeight])")
             html.Div("Click on the map to place the point", v_if="add_mode", classes="tw-overlay tw-placing")
-            html.Div(HYPOTHESIS, id="hypothesis", classes="tw-overlay tw-hyp")
             with html.Div(classes="tw-overlay tw-when"):
                 html.B("{{ when_title }}")
                 html.Span("{{ when_sub }}")
             with html.Div(classes="tw-overlay tw-legend"):
-                html.B("Airborne MP (true)")
-                html.Span(" · MP/m³", style="color:var(--tw-muted)")
+                html.B("Airborne microplastics")
+                html.Span(" MP/m³", classes="tw-note")
                 html.Div(classes="tw-legend-bar", style=f"background:linear-gradient(90deg,{','.join(CMAP)})")
                 with html.Div(classes="tw-legend-ticks"):
                     html.Span("{{ t }}", v_for="t in legend_ticks")
             with html.Div(classes="tw-tools"):
-                v3.VBtn("Reset view", prepend_icon="mdi-restore", size="small", variant="outlined", classes="text-none",
-                        click=self.reset_camera)
-                v3.VBtn("Buildings", prepend_icon="mdi-office-building-outline", size="small", variant="outlined",
-                        classes=("['text-none', show_buildings ? 'on' : '']",), click="show_buildings = !show_buildings",
+                v3.VBtn("Reset view", prepend_icon="mdi-restore", variant="outlined", click=self.reset_camera)
+                v3.VBtn("Buildings", prepend_icon="mdi-office-building-outline", variant="outlined",
+                        classes=("show_buildings ? 'on' : ''",), click="show_buildings = !show_buildings",
                         __properties=[("aria_pressed", ":aria-pressed")], aria_pressed="show_buildings ? 'true' : 'false'")
-                v3.VBtn("Points", prepend_icon="mdi-map-marker-outline", size="small", variant="outlined",
-                        classes=("['text-none', show_points ? 'on' : '']",), click="show_points = !show_points",
+                v3.VBtn("Points", prepend_icon="mdi-map-marker-outline", variant="outlined",
+                        classes=("show_points ? 'on' : ''",), click="show_points = !show_points",
                         __properties=[("aria_pressed", ":aria-pressed")], aria_pressed="show_points ? 'true' : 'false'")
 
     def _right(self):
@@ -652,23 +644,23 @@ class App:
                     with html.Div():
                         html.Span("Mean of {{ n_points }} points", classes="tw-kpi-label")
                         html.Span("{{ kpi.mean_true }}", id="kpi-mean", classes="tw-kpi-val")
+                        html.Span("MP/m³", classes="tw-kpi-unit")
                         html.Span("{{ kpi.delta_true }}", classes="tw-delta")
-                        html.Span("MP/m³, true", classes="tw-kpi-unit")
                     with html.Div():
-                        html.Span("Measured (sensor)", classes="tw-kpi-label")
+                        html.Span("Sensor reading", classes="tw-kpi-label")
                         html.Span("{{ kpi.mean_measured }}", id="kpi-measured", classes="tw-kpi-val")
+                        html.Span("MP/m³", classes="tw-kpi-unit")
                         html.Span("{{ kpi.delta_measured }}", classes="tw-delta")
-                        html.Span("pollen share {{ kpi.pollen }}%", classes="tw-kpi-unit")
             with self._section("{{ n_points }} sampling points"):
                 v3.VAlert(v_if=("points_note",), text=("points_note",), type="warning", variant="tonal",
-                          density="compact", classes="mb-2", style="font-size:11.5px")
+                          density="compact", classes="mb-3")
                 with html.Table(classes="tw-table"):
                     with html.Thead():
                         with html.Tr():
                             html.Th("Point")
-                            html.Th("True", style="width:52px")
-                            html.Th("Measured", style="width:64px")
-                            html.Th("", style="width:52px")
+                            html.Th("True", style="width:50px")
+                            html.Th("Sensor", style="width:58px")
+                            html.Th("", style="width:48px")
                     with html.Tbody():
                         with html.Tr(v_for="r in points_rows", key="r.id", classes="pt-row"):
                             with html.Td(classes="tw-name", v_if="edit_id !== r.id"):
@@ -683,14 +675,13 @@ class App:
                                                   __events=[("keyup_enter", "keyup.enter"), ("keyup_esc", "keyup.esc")],
                                                   keyup_enter=(self.commit_rename, "[edit_name]"),
                                                   keyup_esc=self.cancel_rename)
-                                    v3.VBtn("Save", size="small", color=PRIMARY, variant="flat", classes="text-none pt-edit-save",
+                                    v3.VBtn("Save", size="small", color=PRIMARY, variant="flat", classes="pt-edit-save",
                                             click=(self.commit_rename, "[edit_name]"))
-                                    v3.VBtn("Cancel", size="small", variant="text", classes="text-none",
-                                            click=self.cancel_rename)
+                                    v3.VBtn("Cancel", size="small", variant="text", click=self.cancel_rename)
                             html.Td("{{ r.true }}", v_if="edit_id !== r.id")
-                            with html.Td(v_if="edit_id !== r.id"):
-                                html.Span("{{ r.measured }}")
-                                html.Div("<LOD", v_if="r.lod", classes="tw-lod")
+                            html.Td("{{ r.lod ? '< LOD' : r.measured }}", v_if="edit_id !== r.id",
+                                    classes=("r.lod ? 'tw-lod' : ''",), __properties=[("title_bind", ":title")],
+                                    title_bind="r.lod ? 'Below the detection limit (' + r.measured + ')' : ''")
                             with html.Td(v_if="edit_id !== r.id", classes="tw-row-actions"):
                                 v3.VBtn(icon="mdi-pencil-outline", size="x-small", variant="text", density="comfortable",
                                         classes="pt-rename", click=(self.start_rename, "[r.id]"),
@@ -699,36 +690,39 @@ class App:
                                 v3.VBtn(icon="mdi-delete-outline", size="x-small", variant="text", density="comfortable",
                                         color="#8c1d13", classes="pt-delete", click=(self.delete_point, "[r.id]"),
                                         __properties=[("aria_label", ":aria-label")], aria_label="'Delete: ' + r.name")
-                html.Div("No points. Add one below.", v_if="n_points === 0", classes="tw-help", style="padding:6px 0")
+                html.Div("No points yet.", v_if="n_points === 0", classes="tw-note", style="padding:6px 0")
                 v3.VAlert(v_if=("point_error",), text=("point_error",), type="error", variant="tonal",
-                          density="compact", classes="mt-2 pt-error", style="font-size:12px")
-                with html.Div(v_if="!add_mode", classes="tw-actions", style="margin-top:10px"):
-                    v3.VBtn("Add point", prepend_icon="mdi-plus", size="small", color=PRIMARY, variant="tonal",
-                            classes="text-none pt-add", click=self.start_add, disabled=(f"n_points >= {MAX_POINTS}",))
-                    v3.VBtn("Restore the 9 defaults", size="small", variant="text", classes="text-none pt-reset",
-                            click=self.reset_points)
+                          density="compact", classes="mt-2 pt-error")
+                with html.Div(v_if="!add_mode", classes="tw-actions", style="margin-top:12px"):
+                    v3.VBtn("Add point", prepend_icon="mdi-plus", color=PRIMARY, variant="tonal",
+                            classes="pt-add", click=self.start_add, disabled=(f"n_points >= {MAX_POINTS}",))
+                    v3.VBtn("Restore defaults", variant="text", classes="pt-reset", click=self.reset_points)
                 with html.Div(v_if="add_mode", classes="pt-add-form tw-add-form"):
-                    html.Div("Click a place on the map or type a latitude and longitude.", classes="tw-help mb-2")
+                    html.Div("Click on the map, or enter coordinates.", classes="tw-note mb-3")
                     v3.VTextField(v_model=("new_name",), label="Name", density="compact", hide_details=True,
                                   variant="outlined", bg_color="#fff", classes="mb-2 pt-new-name",
                                   __properties=["maxlength"], maxlength=MAX_NAME_LEN)
-                    with html.Div(style="display:flex;gap:6px"):
+                    with html.Div(style="display:flex;gap:8px"):
                         v3.VTextField(v_model=("new_lat",), label="Latitude", density="compact", hide_details=True,
                                       variant="outlined", bg_color="#fff", classes="pt-new-lat")
                         v3.VTextField(v_model=("new_lon",), label="Longitude", density="compact", hide_details=True,
                                       variant="outlined", bg_color="#fff", classes="pt-new-lon")
-                    with html.Div(classes="tw-actions", style="margin-top:8px"):
-                        v3.VBtn("Add", size="small", color=PRIMARY, variant="flat", classes="text-none pt-new-save",
+                    with html.Div(classes="tw-actions", style="margin-top:10px"):
+                        v3.VBtn("Add", color=PRIMARY, variant="flat", classes="pt-new-save",
                                 click=(self.add_point, "[new_name, new_lat, new_lon]"))
-                        v3.VBtn("Cancel", size="small", variant="text", classes="text-none", click=self.cancel_add)
-            with self._section("Background", classes="calib-card"):
+                        v3.VBtn("Cancel", variant="text", click=self.cancel_add)
+            with self._section("Background", info=(
+                    f"PM10 is a proxy, not a microplastic measurement: only its level relative to the 2023–2024 mean "
+                    f"({_fmt(params.get('field.calibration.background_pm10_ref_ug_m3'), 1)} µg/m³) scales the literature "
+                    f"background of {_fmt(params.get('microplastics.background'), 1)} MP/m³. Method: MODEL_CARD.md §7."),
+                    classes="calib-card"):
                 with html.Div(classes="tw-kv"):
                     html.Span("Regional background")
                     html.Span("{{ calib.background }} MP/m³", classes="calib-bg")
                 with v3.Template(v_if="calib.calibrated"):
                     with html.Div(classes="tw-kv"):
-                        html.Span("PM10, İBB Maslak")
-                        html.Span("{{ calib.pm10 }} µg/m³ · ×{{ calib.factor }}")
+                        html.Span("PM10 at İBB Maslak")
+                        html.Span("{{ calib.pm10 }} µg/m³")
                     with html.Div(classes="tw-kv"):
                         html.Span("Stability sensitivity")
                         html.Span("{{ calib.sensitivity }}")
@@ -737,14 +731,8 @@ class App:
                     with html.Div(classes="tw-kv"):
                         html.Span("Stability sensitivity")
                         html.Span("1.00")
-                    html.Div("Literature parameters: constant background", classes="tw-source")
-                with html.Div(classes="tw-help", style="margin-top:8px;display:flex;align-items:center;gap:2px"):
-                    html.Span("PM10 is a proxy, not a microplastic measurement")
-                    self._info(f"Only the PM10 level relative to its 2023–2024 mean "
-                               f"({_fmt(params.get('field.calibration.background_pm10_ref_ug_m3'), 1)} µg/m³) scales the "
-                               f"literature background of {_fmt(params.get('microplastics.background'), 1)} MP/m³. "
-                               "Method and limits: MODEL_CARD.md §7.", "About the PM10 background")
-            with self._section("Source contributions", "campus mean"):
+                    html.Div("Literature parameters", classes="tw-source")
+            with self._section("Source contributions"):
                 with html.Div(classes="tw-shares"):
                     html.Div(v_for="r in shares_rows", key="r.key", style=("{width: r.pct + '%', background: r.color}",))
                 with html.Div(classes="tw-share-legend"):
@@ -752,8 +740,6 @@ class App:
                         html.I(style=("{background: r.color}",))
                         html.Span("{{ r.label }}")
                         html.Em("{{ r.pct_txt }}%")
-            html.Div("Computed in {{ kpi.elapsed }} s on a 25 m grid ({{ kpi.cells }} cells) · LOD {{ kpi.lod }} MP/m³ · "
-                     "sources and assumptions: PARAMETERS.md", classes="tw-foot")
 
 
 def main() -> None:

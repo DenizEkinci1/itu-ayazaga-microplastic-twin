@@ -7,3 +7,7 @@ __pycache__/
 data/cache/
 *.part
 data/raw/tiles/
+
+# third-party raw data and data-derived series are downloaded or regenerated locally, never committed
+data/raw/
+models/maslak_pm10_2025_hourly.csv

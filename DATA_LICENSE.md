@@ -1,17 +1,17 @@
 # Data licences and attributions
 
-This repository holds three kinds of content, each under a different licence.
+This repository holds code, documentation, trained models and model results. **It does not contain the third-party raw data** they were built from: those are downloaded to `data/raw/` on the user's computer (see the README) and stay under their sources' licences, listed below with the attribution each requires.
 
 | Content | Licence |
 |---|---|
 | Source code (`twin/`, `tests/`, `research/lit_gap/lit_gap.py`) | MIT — see [`LICENSE`](LICENSE) |
-| Trained models (`models/`) and model results (`results/`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); they are derived from the İBB, ERA5 and Nager.Date data above, whose attributions also apply |
+| Trained models (`models/`) and model results (`results/`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); they are derived from the İBB, ERA5 and Nager.Date data below, whose attributions also apply |
 | Documentation (`*.md`) and the synthetic data produced by this code (`output/`: CSV, parquet, reports, plots, videos) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Third-party raw data (`data/raw/`) | Each file stays under its source's licence — see the table below |
+| Third-party raw data (`data/raw/`, not in the repository) | Each file stays under its source's licence — see the table below |
 
 > **Synthetic data notice.** The microplastic concentrations, sensor counts, campus population, vehicle counts and pond values under `output/` are **not measurements**; they are produced by the model and simulator in this repository. Do not present them as real measurements. Details: [`DATA_CARD.md`](DATA_CARD.md).
 
-## Third-party data (`data/raw/`)
+## Third-party data (`data/raw/`, downloaded locally, not distributed)
 
 | File | Source | Licence | Required attribution |
 |---|---|---|---|
@@ -28,7 +28,7 @@ This repository holds three kinds of content, each under a different licence.
 | `maslak/holidays_2023_TR.json` | [Nager.Date](https://date.nager.at) | Factual data (public holiday dates) | Nager.Date |
 | `holidays_2024_TR.json`, `holidays_2025_TR.json` | [Nager.Date](https://date.nager.at) | Factual data (public holiday dates) | Nager.Date |
 | `prayer_times_2025.json` | [AlAdhan API](https://aladhan.com) (times computed with the Diyanet method) | Factual data (computed times) | AlAdhan |
-| `itu_events_raw.json` | [etkinlik.itu.edu.tr](https://etkinlik.itu.edu.tr) — title, date, venue and category only | Factual metadata; content rights belong to İTÜ | Source: İTÜ Event Calendar. Removed on request of the rights holder. |
+| `itu_events_raw.json` | [etkinlik.itu.edu.tr](https://etkinlik.itu.edu.tr) — title, date, venue and category only | Factual metadata; content rights belong to İTÜ. Downloaded locally by `twin.fetch` for event dates and attendance; never distributed | Source: İTÜ Event Calendar |
 
 **Not distributed in the repository**
 - **OpenStreetMap map tiles** (`data/raw/tiles/`): the [OSMF Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/) forbids distributing tile archives. Tiles are downloaded to this computer on first use and stay in the local cache. Rendered images show the "© OpenStreetMap contributors" attribution.
