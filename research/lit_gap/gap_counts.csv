@@ -1,0 +1,40 @@
+group,parameter,query,air_corpus_n,air_corpus_pct,all_mp_n,all_mp_pct,air_share_pct
+source,Landscaping: mowing / trimmer line,"""string trimmer"" OR ""grass trimmer"" OR mowing OR ""lawn mower"" OR ""trimmer line"" OR ""brush cutter"" OR landscaping",0,0.0,2,0.01,0.0
+space,Urban morphology / street canyon,"""street canyon"" OR ""urban morphology"" OR ""building density"" OR ""sky view"" OR ""urban form"" OR ""urban canyon""",0,0.0,0,0.0,
+method,Digital twin,"""digital twin""",0,0.0,3,0.01,0.0
+meteo,Antecedent dry period,"""antecedent dry"" OR ""dry period"" OR ""dry days"" OR ""dry spell""",1,0.12,14,0.06,7.1
+traffic,Electric vehicles / vehicle mass,"""electric vehicle"" OR ""electric vehicles"" OR ""vehicle weight"" OR ""vehicle mass""",1,0.12,5,0.02,20.0
+source,Pedestrian movement / foot traffic,"pedestrian OR pedestrians OR footfall OR ""foot traffic"" OR walking OR trampling",1,0.12,12,0.05,8.3
+source,Artificial turf / rubber granules,"""artificial turf"" OR ""synthetic turf"" OR ""crumb rubber"" OR ""artificial grass"" OR ""rubber granule"" OR ""infill""",1,0.12,32,0.14,3.1
+meteo,Atmospheric stability / inversion,"""atmospheric stability"" OR ""temperature inversion"" OR ""stable boundary layer"" OR inversion",2,0.24,15,0.06,13.3
+traffic,Street sweeping / road cleaning,"""street sweeping"" OR ""road cleaning"" OR ""street cleaning"" OR ""road sweeping""",2,0.24,11,0.05,18.2
+meteo,Fog / dew,fog OR dew,3,0.36,6,0.03,50.0
+meteo,Desert dust transport,"""Saharan"" OR ""desert dust"" OR ""dust storm"" OR ""dust event""",3,0.36,11,0.05,27.3
+traffic,Vehicle speed / braking / acceleration,"""vehicle speed"" OR braking OR deceleration OR acceleration OR ""stop-and-go""",3,0.36,54,0.23,5.6
+traffic,Road-marking paint,"""road marking"" OR ""road markings"" OR ""road paint""",5,0.6,21,0.09,23.8
+method,Pollen / bioaerosol confusion,pollen OR bioaerosol OR bioaerosols,5,0.6,27,0.12,18.5
+traffic,Heavy-vehicle share,"""heavy-duty"" OR ""heavy vehicle"" OR ""heavy vehicles"" OR truck OR trucks",6,0.72,22,0.09,27.3
+source,Laundry dryer exhaust,"dryer OR dryers OR ""tumble dryer""",6,0.72,22,0.09,27.3
+meteo,Turbulence / gusts,turbulence OR gust OR gusts,7,0.84,64,0.27,10.9
+method,Real-time / automated measurement,"""real-time"" OR ""online monitoring"" OR ""automated detection"" OR ""continuous monitoring""",8,0.96,265,1.13,3.0
+method,Machine learning,"""machine learning"" OR ""deep learning"" OR ""random forest""",9,1.08,516,2.2,1.7
+source,Sea spray,"""sea spray"" OR ""sea-to-air"" OR ""sea surface microlayer"" OR ""ocean emission""",11,1.32,29,0.12,37.9
+method,High temporal resolution / diurnal cycle,"diurnal OR hourly OR ""high temporal resolution"" OR ""high-resolution temporal""",11,1.32,22,0.09,50.0
+meteo,Boundary layer / mixing height,"""boundary layer"" OR ""mixing height"" OR ""mixing layer""",13,1.56,32,0.14,40.6
+meteo,Electrostatic charge,"electrostatic OR triboelectric OR ""electric charge"" OR ""electric field""",13,1.56,488,2.08,2.7
+source,Ventilation / indoor–outdoor exchange,"ventilation OR HVAC OR ""indoor-outdoor"" OR ""indoor/outdoor""",15,1.8,32,0.14,46.9
+source,Construction / demolition,construction OR demolition,15,1.8,168,0.72,8.9
+traffic,Road dust / road-surface load,"""road dust"" OR ""street dust"" OR ""road surface""",18,2.16,83,0.35,21.7
+source,Litter / environmental waste,"litter OR ""waste bin"" OR ""waste bins"" OR ""mismanaged plastic""",18,2.16,530,2.26,3.4
+source,Aerosolisation from freshwater surfaces,"""bubble burst"" OR ""bubble bursting"" OR ""lake spray"" OR ""freshwater aerosol"" OR ""water-to-air"" OR ""water to air""",22,2.63,75,0.32,29.3
+method,Dispersion / transport model,"""dispersion model"" OR ""transport model"" OR HYSPLIT OR ""Lagrangian"" OR ""chemical transport model""",24,2.87,107,0.46,22.4
+space,Resuspension,resuspension OR re-suspension OR resuspended,25,2.99,134,0.57,18.7
+meteo,Relative humidity,humidity,29,3.47,68,0.29,42.6
+meteo,UV / solar radiation / photo-ageing,"ultraviolet OR ""UV radiation"" OR ""solar radiation"" OR photodegradation OR ""photo-oxidation"" OR photoaging",32,3.83,721,3.08,4.4
+space,Topography / elevation,topography OR elevation OR altitude OR terrain,32,3.83,207,0.88,15.5
+core,Temperature,temperature,35,4.19,923,3.94,3.8
+space,Vegetation / leaf area index,leaf OR leaves OR foliar OR tree OR trees OR vegetation OR canopy,39,4.67,628,2.68,6.2
+core,Population / human activity,"population OR ""human activit*""",50,5.99,860,3.67,5.8
+core,Traffic / roads,"traffic OR ""tire wear"" OR ""tyre wear"" OR road",77,9.22,517,2.21,14.9
+core,Wind,wind,87,10.42,296,1.26,29.4
+core,Precipitation,rain OR rainfall OR precipitation,88,10.54,479,2.04,18.4

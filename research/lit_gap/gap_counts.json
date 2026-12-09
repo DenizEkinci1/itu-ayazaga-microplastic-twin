@@ -1,0 +1,1500 @@
+{
+ "core_n": 835,
+ "all_n": 23435,
+ "rows": [
+  {
+   "group": "core",
+   "parameter": "Wind",
+   "query": "wind",
+   "air_corpus_n": 87,
+   "air_corpus_pct": 10.42,
+   "all_mp_n": 296,
+   "all_mp_pct": 1.26,
+   "top": [
+    {
+     "title": "Atmospheric microplastic deposition in an urban environment and an evaluation of transport.",
+     "doi": "10.1016/j.envint.2019.105411",
+     "year": "2020",
+     "journal": "Environ Int",
+     "cited": 552
+    },
+    {
+     "title": "Characteristic of microplastics in the atmospheric fallout from Dongguan city, China: preliminary research and first evidence.",
+     "doi": "10.1007/s11356-017-0116-x",
+     "year": "2017",
+     "journal": "Environ Sci Pollut Res Int",
+     "cited": 467
+    },
+    {
+     "title": "Suspended fine particulate matter (PM<sub>2.5</sub>), microplastics (MPs), and polycyclic aromatic hydrocarbons (PAHs) in air: Their possible relationships and health implications.",
+     "doi": "10.1016/j.envres.2020.110339",
+     "year": "2021",
+     "journal": "Environ Res",
+     "cited": 245
+    },
+    {
+     "title": "Examination of the ocean as a source for atmospheric microplastics.",
+     "doi": "10.1371/journal.pone.0232746",
+     "year": "2020",
+     "journal": "PLoS One",
+     "cited": 207
+    },
+    {
+     "title": "Atmospheric transport and deposition of microplastics in a subtropical urban environment.",
+     "doi": "10.1016/j.jhazmat.2021.126168",
+     "year": "2021",
+     "journal": "J Hazard Mater",
+     "cited": 139
+    }
+   ]
+  },
+  {
+   "group": "core",
+   "parameter": "Precipitation",
+   "query": "rain OR rainfall OR precipitation",
+   "air_corpus_n": 88,
+   "air_corpus_pct": 10.54,
+   "all_mp_n": 479,
+   "all_mp_pct": 2.04,
+   "top": [
+    {
+     "title": "Microplastic abundance in atmospheric deposition within the Metropolitan area of Hamburg, Germany.",
+     "doi": "10.1016/j.scitotenv.2019.05.405",
+     "year": "2019",
+     "journal": "Sci Total Environ",
+     "cited": 417
+    },
+    {
+     "title": "Airborne microplastics: a review study on method for analysis, occurrence, movement and risks.",
+     "doi": "10.1007/s10661-019-7842-0",
+     "year": "2019",
+     "journal": "Environ Monit Assess",
+     "cited": 182
+    },
+    {
+     "title": "Atmospheric transport and deposition of microplastics in a subtropical urban environment.",
+     "doi": "10.1016/j.jhazmat.2021.126168",
+     "year": "2021",
+     "journal": "J Hazard Mater",
+     "cited": 139
+    },
+    {
+     "title": "Microplastics in a Remote Lake Basin of the Tibetan Plateau: Impacts of Atmospheric Transport and Glacial Melting.",
+     "doi": "10.1021/acs.est.1c03227",
+     "year": "2021",
+     "journal": "Environ Sci Technol",
+     "cited": 129
+    },
+    {
+     "title": "Atmospheric deposition of microplastics in the coastal zone: Characteristics and relationship with meteorological factors.",
+     "doi": "10.1016/j.scitotenv.2020.143272",
+     "year": "2021",
+     "journal": "Sci Total Environ",
+     "cited": 128
+    }
+   ]
+  },
+  {
+   "group": "core",
+   "parameter": "Temperature",
+   "query": "temperature",
+   "air_corpus_n": 35,
+   "air_corpus_pct": 4.19,
+   "all_mp_n": 923,
+   "all_mp_pct": 3.94,
+   "top": [
+    {
+     "title": "Plastic pollution and potential solutions.",
+     "doi": "10.3184/003685018x15294876706211",
+     "year": "2018",
+     "journal": "Sci Prog",
+     "cited": 225
+    },
+    {
+     "title": "Microplastics in the atmosphere of Ahvaz City, Iran.",
+     "doi": "10.1016/j.jes.2022.02.044",
+     "year": "2023",
+     "journal": "J Environ Sci (China)",
+     "cited": 48
+    },
+    {
+     "title": "Atmospheric deposition of anthropogenic particles and microplastics in south-central Ontario, Canada.",
+     "doi": "10.1016/j.scitotenv.2022.155426",
+     "year": "2022",
+     "journal": "Sci Total Environ",
+     "cited": 44
+    },
+    {
+     "title": "Accelerated degradation of low-density polyethylene in air and in sea water.",
+     "doi": "10.1016/j.scitotenv.2021.151368",
+     "year": "2022",
+     "journal": "Sci Total Environ",
+     "cited": 41
+    },
+    {
+     "title": "Airborne microplastics and SARS-CoV-2 in total suspended particles in the area surrounding the largest medical centre in Latin America.",
+     "doi": "10.1016/j.envpol.2021.118299",
+     "year": "2022",
+     "journal": "Environ Pollut",
+     "cited": 39
+    }
+   ]
+  },
+  {
+   "group": "core",
+   "parameter": "Traffic / roads",
+   "query": "traffic OR \"tire wear\" OR \"tyre wear\" OR road",
+   "air_corpus_n": 77,
+   "air_corpus_pct": 9.22,
+   "all_mp_n": 517,
+   "all_mp_pct": 2.21,
+   "top": [
+    {
+     "title": "Atmospheric transport is a major pathway of microplastics to remote regions.",
+     "doi": "10.1038/s41467-020-17201-9",
+     "year": "2020",
+     "journal": "Nat Commun",
+     "cited": 509
+    },
+    {
+     "title": "Microplastic abundance in atmospheric deposition within the Metropolitan area of Hamburg, Germany.",
+     "doi": "10.1016/j.scitotenv.2019.05.405",
+     "year": "2019",
+     "journal": "Sci Total Environ",
+     "cited": 417
+    },
+    {
+     "title": "Tyre and road wear particles (TRWP) - A review of generation, properties, emissions, human health risk, ecotoxicity, and fate in the environment.",
+     "doi": "10.1016/j.scitotenv.2020.137823",
+     "year": "2020",
+     "journal": "Sci Total Environ",
+     "cited": 363
+    },
+    {
+     "title": "Are we underestimating the sources of microplastic pollution in terrestrial environment?",
+     "doi": "10.1016/j.jhazmat.2020.123228",
+     "year": "2020",
+     "journal": "J Hazard Mater",
+     "cited": 247
+    },
+    {
+     "title": "Plastic pollution and potential solutions.",
+     "doi": "10.3184/003685018x15294876706211",
+     "year": "2018",
+     "journal": "Sci Prog",
+     "cited": 225
+    }
+   ]
+  },
+  {
+   "group": "core",
+   "parameter": "Population / human activity",
+   "query": "population OR \"human activit*\"",
+   "air_corpus_n": 50,
+   "air_corpus_pct": 5.99,
+   "all_mp_n": 860,
+   "all_mp_pct": 3.67,
+   "top": [
+    {
+     "title": "Detection of microplastics in human lung tissue using μFTIR spectroscopy.",
+     "doi": "10.1016/j.scitotenv.2022.154907",
+     "year": "2022",
+     "journal": "Sci Total Environ",
+     "cited": 810
+    },
+    {
+     "title": "Atmospheric microplastic deposition in an urban environment and an evaluation of transport.",
+     "doi": "10.1016/j.envint.2019.105411",
+     "year": "2020",
+     "journal": "Environ Int",
+     "cited": 552
+    },
+    {
+     "title": "Microplastic abundance in atmospheric deposition within the Metropolitan area of Hamburg, Germany.",
+     "doi": "10.1016/j.scitotenv.2019.05.405",
+     "year": "2019",
+     "journal": "Sci Total Environ",
+     "cited": 417
+    },
+    {
+     "title": "Freshwater and airborne textile fibre populations are dominated by 'natural', not microplastic, fibres.",
+     "doi": "10.1016/j.scitotenv.2019.02.278",
+     "year": "2019",
+     "journal": "Sci Total Environ",
+     "cited": 198
+    },
+    {
+     "title": "Exposure of Human Lung Cells to Polystyrene Microplastics Significantly Retards Cell Proliferation and Triggers Morphological Changes.",
+     "doi": "10.1021/acs.chemrestox.0c00486",
+     "year": "2021",
+     "journal": "Chem Res Toxicol",
+     "cited": 180
+    }
+   ]
+  },
+  {
+   "group": "meteo",
+   "parameter": "Boundary layer / mixing height",
+   "query": "\"boundary layer\" OR \"mixing height\" OR \"mixing layer\"",
+   "air_corpus_n": 13,
+   "air_corpus_pct": 1.56,
+   "all_mp_n": 32,
+   "all_mp_pct": 0.14,
+   "top": [
+    {
+     "title": "Examination of the ocean as a source for atmospheric microplastics.",
+     "doi": "10.1371/journal.pone.0232746",
+     "year": "2020",
+     "journal": "PLoS One",
+     "cited": 207
+    },
+    {
+     "title": "Direct radiative effects of airborne microplastics.",
+     "doi": "10.1038/s41586-021-03864-x",
+     "year": "2021",
+     "journal": "Nature",
+     "cited": 178
+    },
+    {
+     "title": "Evidence of free tropospheric and long-range transport of microplastic at Pic du Midi Observatory.",
+     "doi": "10.1038/s41467-021-27454-7",
+     "year": "2021",
+     "journal": "Nat Commun",
+     "cited": 129
+    },
+    {
+     "title": "Long-range atmospheric transport of microplastics across the southern hemisphere.",
+     "doi": "10.1038/s41467-023-43695-0",
+     "year": "2023",
+     "journal": "Nat Commun",
+     "cited": 79
+    },
+    {
+     "title": "Exponential decrease of airborne microplastics: From megacity to open ocean.",
+     "doi": "10.1016/j.scitotenv.2022.157702",
+     "year": "2022",
+     "journal": "Sci Total Environ",
+     "cited": 21
+    }
+   ]
+  },
+  {
+   "group": "meteo",
+   "parameter": "Relative humidity",
+   "query": "humidity",
+   "air_corpus_n": 29,
+   "air_corpus_pct": 3.47,
+   "all_mp_n": 68,
+   "all_mp_pct": 0.29,
+   "top": [
+    {
+     "title": "Atmospheric deposition of microplastics in the coastal zone: Characteristics and relationship with meteorological factors.",
+     "doi": "10.1016/j.scitotenv.2020.143272",
+     "year": "2021",
+     "journal": "Sci Total Environ",
+     "cited": 128
+    },
+    {
+     "title": "Ambient Atmospheric Deposition of Anthropogenic Microfibers and Microplastics on the Western Periphery of Europe (Ireland).",
+     "doi": "10.1021/acs.est.0c04000",
+     "year": "2020",
+     "journal": "Environ Sci Technol",
+     "cited": 113
+    },
+    {
+     "title": "Atmospheric microplastic fallout in outdoor and indoor environments in São Paulo megacity.",
+     "doi": "10.1016/j.scitotenv.2022.153450",
+     "year": "2022",
+     "journal": "Sci Total Environ",
+     "cited": 69
+    },
+    {
+     "title": "Photoaging of Typical Microplastics as Affected by Air Humidity: Mechanistic Insights into the Important Role of Water Molecules.",
+     "doi": "10.1021/acs.est.2c08571",
+     "year": "2023",
+     "journal": "Environ Sci Technol",
+     "cited": 47
+    },
+    {
+     "title": "Airborne microplastics and SARS-CoV-2 in total suspended particles in the area surrounding the largest medical centre in Latin America.",
+     "doi": "10.1016/j.envpol.2021.118299",
+     "year": "2022",
+     "journal": "Environ Pollut",
+     "cited": 39
+    }
+   ]
+  },
+  {
+   "group": "meteo",
+   "parameter": "UV / solar radiation / photo-ageing",
+   "query": "ultraviolet OR \"UV radiation\" OR \"solar radiation\" OR photodegradation OR \"photo-oxidation\" OR photoaging",
+   "air_corpus_n": 32,
+   "air_corpus_pct": 3.83,
+   "all_mp_n": 721,
+   "all_mp_pct": 3.08,
+   "top": [
+    {
+     "title": "Enhanced cytotoxicity of photoaged phenol-formaldehyde resins microplastics: Combined effects of environmentally persistent free radicals, reactive oxygen species, and conjugated carbonyls.",
+     "doi": "10.1016/j.envint.2020.106137",
+     "year": "2020",
+     "journal": "Environ Int",
+     "cited": 93
+    },
+    {
+     "title": "Occurrence of microplastics in tap and bottled water, and food packaging: A narrative review on current knowledge.",
+     "doi": "10.1016/j.scitotenv.2022.161274",
+     "year": "2023",
+     "journal": "Sci Total Environ",
+     "cited": 83
+    },
+    {
+     "title": "Shape Matters: Long-Range Transport of Microplastic Fibers in the Atmosphere.",
+     "doi": "10.1021/acs.est.3c08209",
+     "year": "2024",
+     "journal": "Environ Sci Technol",
+     "cited": 66
+    },
+    {
+     "title": "Characterising the deterioration of different plastics in air and seawater.",
+     "doi": "10.1016/j.marpolbul.2019.02.068",
+     "year": "2019",
+     "journal": "Mar Pollut Bull",
+     "cited": 50
+    },
+    {
+     "title": "The First Observation of the Formation of Persistent Aminoxyl Radicals and Reactive Nitrogen Species on Photoirradiated Nitrogen-Containing Microplastics.",
+     "doi": "10.1021/acs.est.1c05650",
+     "year": "2022",
+     "journal": "Environ Sci Technol",
+     "cited": 48
+    }
+   ]
+  },
+  {
+   "group": "meteo",
+   "parameter": "Electrostatic charge",
+   "query": "electrostatic OR triboelectric OR \"electric charge\" OR \"electric field\"",
+   "air_corpus_n": 13,
+   "air_corpus_pct": 1.56,
+   "all_mp_n": 488,
+   "all_mp_pct": 2.08,
+   "top": [
+    {
+     "title": "Atmospheric microplastics and nanoplastics as vectors of primary air pollutants - A theoretical study on the polyethylene terephthalate (PET) case.",
+     "doi": "10.1016/j.envpol.2022.120860",
+     "year": "2023",
+     "journal": "Environ Pollut",
+     "cited": 28
+    },
+    {
+     "title": "Nanopatterned Electroactive Polylactic Acid Nanofibrous MOFilters for Efficient PM<sub>0.3</sub> Filtration and Bacterial Inhibition.",
+     "doi": "10.1021/acsami.3c11941",
+     "year": "2023",
+     "journal": "ACS Appl Mater Interfaces",
+     "cited": 22
+    },
+    {
+     "title": "Bioelectret poly(lactic acid) membranes with simultaneously enhanced physical interception and electrostatic adsorption of airborne PM<sub>0.3</sub>.",
+     "doi": "10.1016/j.jhazmat.2023.132010",
+     "year": "2023",
+     "journal": "J Hazard Mater",
+     "cited": 16
+    },
+    {
+     "title": "MOF Nanosheet-Functionalized Poly(lactic acid) Meta-membranes for Long-Term Air Purification and Intelligent Monitoring.",
+     "doi": "10.1021/acsami.4c12064",
+     "year": "2024",
+     "journal": "ACS Appl Mater Interfaces",
+     "cited": 5
+    },
+    {
+     "title": "Electric forces can enhance the emission of microplastics into air.",
+     "doi": "10.1016/j.envpol.2025.126405",
+     "year": "2025",
+     "journal": "Environ Pollut",
+     "cited": 3
+    }
+   ]
+  },
+  {
+   "group": "meteo",
+   "parameter": "Atmospheric stability / inversion",
+   "query": "\"atmospheric stability\" OR \"temperature inversion\" OR \"stable boundary layer\" OR inversion",
+   "air_corpus_n": 2,
+   "air_corpus_pct": 0.24,
+   "all_mp_n": 15,
+   "all_mp_pct": 0.06,
+   "top": [
+    {
+     "title": "Vertical distribution and transport of microplastics in the urban atmosphere: New insights from field observations.",
+     "doi": "10.1016/j.scitotenv.2023.165190",
+     "year": "2023",
+     "journal": "Sci Total Environ",
+     "cited": 12
+    },
+    {
+     "title": "From multi to single-particle analysis: A seasonal spectroscopic study of airborne particulate matter in Zaragoza, Spain.",
+     "doi": "10.1016/j.talanta.2023.124550",
+     "year": "2023",
+     "journal": "Talanta",
+     "cited": 5
+    }
+   ]
+  },
+  {
+   "group": "meteo",
+   "parameter": "Turbulence / gusts",
+   "query": "turbulence OR gust OR gusts",
+   "air_corpus_n": 7,
+   "air_corpus_pct": 0.84,
+   "all_mp_n": 64,
+   "all_mp_pct": 0.27,
+   "top": [
+    {
+     "title": "Examination of the ocean as a source for atmospheric microplastics.",
+     "doi": "10.1371/journal.pone.0232746",
+     "year": "2020",
+     "journal": "PLoS One",
+     "cited": 207
+    },
+    {
+     "title": "Characterization and quantification of microplastics in indoor environments.",
+     "doi": "10.1016/j.heliyon.2023.e15901",
+     "year": "2023",
+     "journal": "Heliyon",
+     "cited": 17
+    },
+    {
+     "title": "Shielded collectors improve the capture of atmospheric microplastic deposition.",
+     "doi": "10.1016/j.jhazmat.2026.142187",
+     "year": "2026",
+     "journal": "J Hazard Mater",
+     "cited": 1
+    },
+    {
+     "title": "Cycling and geochemical signatures of air-sea microplastics in the coastal region of the Persian Gulf.",
+     "doi": "10.1016/j.envpol.2026.128773",
+     "year": "2026",
+     "journal": "Environ Pollut",
+     "cited": 0
+    },
+    {
+     "title": "A Model for Dry Deposition of Atmospheric Micro- and Nanoplastic Fibers.",
+     "doi": "10.1021/acs.estlett.6c00165",
+     "year": "2026",
+     "journal": "Environ Sci Technol Lett",
+     "cited": 0
+    }
+   ]
+  },
+  {
+   "group": "meteo",
+   "parameter": "Fog / dew",
+   "query": "fog OR dew",
+   "air_corpus_n": 3,
+   "air_corpus_pct": 0.36,
+   "all_mp_n": 6,
+   "all_mp_pct": 0.03,
+   "top": [
+    {
+     "title": "Assessment of suspended atmospheric microplastics in Tianjin Binhai New Area: characterization, human health risks, and correlation with weather conditions and Air Quality Index.",
+     "doi": "10.1007/s10661-025-14110-6",
+     "year": "2025",
+     "journal": "Environ Monit Assess",
+     "cited": 2
+    },
+    {
+     "title": "Influence of synthetic wastewater on entrapped air on the isotactic and atactic polypropylene microplastic surfaces.",
+     "doi": "10.1007/s40201-020-00575-9",
+     "year": "2020",
+     "journal": "J Environ Health Sci Eng",
+     "cited": 2
+    },
+    {
+     "title": "A pilot investigation of PM&lt;sub&gt;10&lt;/sub&gt;-bound atmospheric microplastics over a protected mangrove ecosystem: Role of land-sea breeze circulation in marine and terrestrial inputs.",
+     "doi": "10.1016/j.scitotenv.2025.180797",
+     "year": "2025",
+     "journal": "Sci Total Environ",
+     "cited": 1
+    }
+   ]
+  },
+  {
+   "group": "meteo",
+   "parameter": "Antecedent dry period",
+   "query": "\"antecedent dry\" OR \"dry period\" OR \"dry days\" OR \"dry spell\"",
+   "air_corpus_n": 1,
+   "air_corpus_pct": 0.12,
+   "all_mp_n": 14,
+   "all_mp_pct": 0.06,
+   "top": [
+    {
+     "title": "Bioretention cells remove microplastics from urban stormwater.",
+     "doi": "10.1016/j.watres.2020.116785",
+     "year": "2021",
+     "journal": "Water Res",
+     "cited": 87
+    }
+   ]
+  },
+  {
+   "group": "meteo",
+   "parameter": "Desert dust transport",
+   "query": "\"Saharan\" OR \"desert dust\" OR \"dust storm\" OR \"dust event\"",
+   "air_corpus_n": 3,
+   "air_corpus_pct": 0.36,
+   "all_mp_n": 11,
+   "all_mp_pct": 0.05,
+   "top": [
+    {
+     "title": "Atmospheric transport of microplastics during a dust storm.",
+     "doi": "10.1016/j.chemosphere.2021.133456",
+     "year": "2022",
+     "journal": "Chemosphere",
+     "cited": 35
+    },
+    {
+     "title": "Electric forces can enhance the emission of microplastics into air.",
+     "doi": "10.1016/j.envpol.2025.126405",
+     "year": "2025",
+     "journal": "Environ Pollut",
+     "cited": 3
+    },
+    {
+     "title": "Particulate matter in ambient air (Krk island, Croatia): elemental analysis, sources and microplastics.",
+     "doi": "10.1016/j.chemosphere.2025.144416",
+     "year": "2025",
+     "journal": "Chemosphere",
+     "cited": 0
+    }
+   ]
+  },
+  {
+   "group": "traffic",
+   "parameter": "Vehicle speed / braking / acceleration",
+   "query": "\"vehicle speed\" OR braking OR deceleration OR acceleration OR \"stop-and-go\"",
+   "air_corpus_n": 3,
+   "air_corpus_pct": 0.36,
+   "all_mp_n": 54,
+   "all_mp_pct": 0.23,
+   "top": [
+    {
+     "title": "Impact of vehicle type, tyre feature and driving behaviour on tyre wear under real-world driving conditions.",
+     "doi": "10.1016/j.scitotenv.2022.156950",
+     "year": "2022",
+     "journal": "Sci Total Environ",
+     "cited": 33
+    },
+    {
+     "title": "Water striders are impervious to raindrop collision forces and submerged by collapsing craters.",
+     "doi": "10.1073/pnas.2315667121",
+     "year": "2024",
+     "journal": "Proc Natl Acad Sci U S A",
+     "cited": 7
+    },
+    {
+     "title": "Environmental Health Is Overlooked in Longevity Research.",
+     "doi": "10.3390/antiox14040421",
+     "year": "2025",
+     "journal": "Antioxidants (Basel)",
+     "cited": 2
+    }
+   ]
+  },
+  {
+   "group": "traffic",
+   "parameter": "Electric vehicles / vehicle mass",
+   "query": "\"electric vehicle\" OR \"electric vehicles\" OR \"vehicle weight\" OR \"vehicle mass\"",
+   "air_corpus_n": 1,
+   "air_corpus_pct": 0.12,
+   "all_mp_n": 5,
+   "all_mp_pct": 0.02,
+   "top": [
+    {
+     "title": "Solving the plastic problem: From cradle to grave, to reincarnation.",
+     "doi": "10.1177/0036850419867204",
+     "year": "2019",
+     "journal": "Sci Prog",
+     "cited": 55
+    }
+   ]
+  },
+  {
+   "group": "traffic",
+   "parameter": "Heavy-vehicle share",
+   "query": "\"heavy-duty\" OR \"heavy vehicle\" OR \"heavy vehicles\" OR truck OR trucks",
+   "air_corpus_n": 6,
+   "air_corpus_pct": 0.72,
+   "all_mp_n": 22,
+   "all_mp_pct": 0.09,
+   "top": [
+    {
+     "title": "Tyre and road wear particles (TRWP) - A review of generation, properties, emissions, human health risk, ecotoxicity, and fate in the environment.",
+     "doi": "10.1016/j.scitotenv.2020.137823",
+     "year": "2020",
+     "journal": "Sci Total Environ",
+     "cited": 363
+    },
+    {
+     "title": "Plastic in the air?! - Spider webs as spatial and temporal mirror for microplastics including tire wear particles in urban air.",
+     "doi": "10.1016/j.scitotenv.2022.155008",
+     "year": "2022",
+     "journal": "Sci Total Environ",
+     "cited": 35
+    },
+    {
+     "title": "The influence of road vehicle tyre wear on microplastics in a high-traffic university for sustainable transportation.",
+     "doi": "10.1016/j.envpol.2024.125536",
+     "year": "2025",
+     "journal": "Environ Pollut",
+     "cited": 9
+    },
+    {
+     "title": "Assessing regional emissions of vehicle-based tire wear particle from macro-to micro/nano-scales with pandemic lockdowns and electromobility scenarios implications.",
+     "doi": "10.1016/j.chemosphere.2022.137209",
+     "year": "2023",
+     "journal": "Chemosphere",
+     "cited": 7
+    },
+    {
+     "title": "Characterization of tire and road wear microplastics and phthalates in inhalable PM&lt;sub&gt;10&lt;/sub&gt; road Dust: Implications for urban air pollution.",
+     "doi": "10.1016/j.envpol.2025.126991",
+     "year": "2025",
+     "journal": "Environ Pollut",
+     "cited": 3
+    }
+   ]
+  },
+  {
+   "group": "traffic",
+   "parameter": "Road dust / road-surface load",
+   "query": "\"road dust\" OR \"street dust\" OR \"road surface\"",
+   "air_corpus_n": 18,
+   "air_corpus_pct": 2.16,
+   "all_mp_n": 83,
+   "all_mp_pct": 0.35,
+   "top": [
+    {
+     "title": "Distribution and potential health impacts of microplastics and microrubbers in air and street dusts from Asaluyeh County, Iran.",
+     "doi": "10.1016/j.envpol.2018.10.039",
+     "year": "2019",
+     "journal": "Environ Pollut",
+     "cited": 374
+    },
+    {
+     "title": "Tyre and road wear particles (TRWP) - A review of generation, properties, emissions, human health risk, ecotoxicity, and fate in the environment.",
+     "doi": "10.1016/j.scitotenv.2020.137823",
+     "year": "2020",
+     "journal": "Sci Total Environ",
+     "cited": 363
+    },
+    {
+     "title": "There's something in the air: A review of sources, prevalence and behaviour of microplastics in the atmosphere.",
+     "doi": "10.1016/j.scitotenv.2023.162193",
+     "year": "2023",
+     "journal": "Sci Total Environ",
+     "cited": 139
+    },
+    {
+     "title": "Concentrations of tire wear microplastics and other traffic-derived non-exhaust particles in the road environment.",
+     "doi": "10.1016/j.envint.2022.107618",
+     "year": "2022",
+     "journal": "Environ Int",
+     "cited": 80
+    },
+    {
+     "title": "Microplastic reorganization in urban river before and after rainfall.",
+     "doi": "10.1016/j.envpol.2022.120326",
+     "year": "2022",
+     "journal": "Environ Pollut",
+     "cited": 35
+    }
+   ]
+  },
+  {
+   "group": "traffic",
+   "parameter": "Street sweeping / road cleaning",
+   "query": "\"street sweeping\" OR \"road cleaning\" OR \"street cleaning\" OR \"road sweeping\"",
+   "air_corpus_n": 2,
+   "air_corpus_pct": 0.24,
+   "all_mp_n": 11,
+   "all_mp_pct": 0.05,
+   "top": [
+    {
+     "title": "Microplastics in urban catchments: Review of sources, pathways, and entry into stormwater.",
+     "doi": "10.1016/j.scitotenv.2022.159781",
+     "year": "2023",
+     "journal": "Sci Total Environ",
+     "cited": 58
+    },
+    {
+     "title": "Occurrence, Emission, and Transport of Tire and Road Wear Particles across Four Environmental Compartments along Ring Road Networks in Beijing.",
+     "doi": "10.1021/acs.est.4c08466",
+     "year": "2024",
+     "journal": "Environ Sci Technol",
+     "cited": 12
+    }
+   ]
+  },
+  {
+   "group": "traffic",
+   "parameter": "Road-marking paint",
+   "query": "\"road marking\" OR \"road markings\" OR \"road paint\"",
+   "air_corpus_n": 5,
+   "air_corpus_pct": 0.6,
+   "all_mp_n": 21,
+   "all_mp_pct": 0.09,
+   "top": [
+    {
+     "title": "Concentrations of tire wear microplastics and other traffic-derived non-exhaust particles in the road environment.",
+     "doi": "10.1016/j.envint.2022.107618",
+     "year": "2022",
+     "journal": "Environ Int",
+     "cited": 80
+    },
+    {
+     "title": "Plastic in the air?! - Spider webs as spatial and temporal mirror for microplastics including tire wear particles in urban air.",
+     "doi": "10.1016/j.scitotenv.2022.155008",
+     "year": "2022",
+     "journal": "Sci Total Environ",
+     "cited": 35
+    },
+    {
+     "title": "Quantification and characterization of additives, plasticizers, and small microplastics (5-100 μm) in highway stormwater runoff.",
+     "doi": "10.1016/j.jenvman.2022.116348",
+     "year": "2022",
+     "journal": "J Environ Manage",
+     "cited": 23
+    },
+    {
+     "title": "Contamination of Thames Estuary sediments by retroreflective glass microbeads, road marking paint fragments and anthropogenic microfibres.",
+     "doi": "10.1016/j.scitotenv.2023.169257",
+     "year": "2024",
+     "journal": "Sci Total Environ",
+     "cited": 7
+    },
+    {
+     "title": "The potential release of microplastics from paint fragments: Characterizing sources, occurrence and ecological impacts.",
+     "doi": "10.1007/s10653-025-02525-6",
+     "year": "2025",
+     "journal": "Environ Geochem Health",
+     "cited": 4
+    }
+   ]
+  },
+  {
+   "group": "source",
+   "parameter": "Pedestrian movement / foot traffic",
+   "query": "pedestrian OR pedestrians OR footfall OR \"foot traffic\" OR walking OR trampling",
+   "air_corpus_n": 1,
+   "air_corpus_pct": 0.12,
+   "all_mp_n": 12,
+   "all_mp_pct": 0.05,
+   "top": [
+    {
+     "title": "Pollution characteristics and potential health effects of airborne microplastics and culturable microorganisms during urban haze in Harbin, China.",
+     "doi": "10.1016/j.biortech.2023.130132",
+     "year": "2024",
+     "journal": "Bioresour Technol",
+     "cited": 9
+    }
+   ]
+  },
+  {
+   "group": "source",
+   "parameter": "Laundry dryer exhaust",
+   "query": "dryer OR dryers OR \"tumble dryer\"",
+   "air_corpus_n": 6,
+   "air_corpus_pct": 0.72,
+   "all_mp_n": 22,
+   "all_mp_pct": 0.09,
+   "top": [
+    {
+     "title": "Airborne emissions of microplastic fibres from domestic laundry dryers.",
+     "doi": "10.1016/j.scitotenv.2020.141175",
+     "year": "2020",
+     "journal": "Sci Total Environ",
+     "cited": 95
+    },
+    {
+     "title": "Human airway organoids and microplastic fibers: A new exposure model for emerging contaminants.",
+     "doi": "10.1016/j.envint.2022.107200",
+     "year": "2022",
+     "journal": "Environ Int",
+     "cited": 65
+    },
+    {
+     "title": "Airborne Microfiber Capture: Secondary filtration a solution to filter microfiber emissions from clothing dryers.",
+     "doi": "10.1093/etojnl/vgaf260",
+     "year": "2025",
+     "journal": "Environ Toxicol Chem",
+     "cited": 1
+    },
+    {
+     "title": "From waste to workplace: Airborne microplastics and endotoxins in an indoor industrial environment.",
+     "doi": "10.1016/j.ijheh.2026.114789",
+     "year": "2026",
+     "journal": "Int J Hyg Environ Health",
+     "cited": 0
+    },
+    {
+     "title": "Breathing under siege: a narrative review on the potential biological mechanisms linking micro- and nanoplastic exposure to lung diseases.",
+     "doi": "10.1088/1752-7163/ae1862",
+     "year": "2025",
+     "journal": "J Breath Res",
+     "cited": 0
+    }
+   ]
+  },
+  {
+   "group": "source",
+   "parameter": "Ventilation / indoor–outdoor exchange",
+   "query": "ventilation OR HVAC OR \"indoor-outdoor\" OR \"indoor/outdoor\"",
+   "air_corpus_n": 15,
+   "air_corpus_pct": 1.8,
+   "all_mp_n": 32,
+   "all_mp_pct": 0.14,
+   "top": [
+    {
+     "title": "Inhalable microplastics prevails in air: Exploring the size detection limit.",
+     "doi": "10.1016/j.envint.2022.107151",
+     "year": "2022",
+     "journal": "Environ Int",
+     "cited": 75
+    },
+    {
+     "title": "Conventional and biological treatment for the removal of microplastics from drinking water.",
+     "doi": "10.1016/j.chemosphere.2021.132587",
+     "year": "2022",
+     "journal": "Chemosphere",
+     "cited": 31
+    },
+    {
+     "title": "Critical review on airborne microplastics: An indoor air contaminant of emerging concern.",
+     "doi": "10.1016/j.envres.2023.118055",
+     "year": "2024",
+     "journal": "Environ Res",
+     "cited": 29
+    },
+    {
+     "title": "Breathing plastics in Metro Manila, Philippines: presence of suspended atmospheric microplastics in ambient air.",
+     "doi": "10.1007/s11356-023-26117-y",
+     "year": "2023",
+     "journal": "Environ Sci Pollut Res Int",
+     "cited": 25
+    },
+    {
+     "title": "West London Healthy Home and Environment (WellHome) Study: Protocol for a Community-Based Study Investigating Exposures Across the Indoor-Outdoor Air Pollution Continuum in Urban Communities.",
+     "doi": "10.3390/ijerph22020249",
+     "year": "2025",
+     "journal": "Int J Environ Res Public Health",
+     "cited": 6
+    }
+   ]
+  },
+  {
+   "group": "source",
+   "parameter": "Construction / demolition",
+   "query": "construction OR demolition",
+   "air_corpus_n": 15,
+   "air_corpus_pct": 1.8,
+   "all_mp_n": 168,
+   "all_mp_pct": 0.72,
+   "top": [
+    {
+     "title": "Distribution and potential health impacts of microplastics and microrubbers in air and street dusts from Asaluyeh County, Iran.",
+     "doi": "10.1016/j.envpol.2018.10.039",
+     "year": "2019",
+     "journal": "Environ Pollut",
+     "cited": 374
+    },
+    {
+     "title": "Are we underestimating the sources of microplastic pollution in terrestrial environment?",
+     "doi": "10.1016/j.jhazmat.2020.123228",
+     "year": "2020",
+     "journal": "J Hazard Mater",
+     "cited": 247
+    },
+    {
+     "title": "Airborne fiber particles: Types, size and concentration observed in Beijing.",
+     "doi": "10.1016/j.scitotenv.2019.135967",
+     "year": "2020",
+     "journal": "Sci Total Environ",
+     "cited": 133
+    },
+    {
+     "title": "Overview on the occurrence of microplastics in air and implications from the use of face masks during the COVID-19 pandemic.",
+     "doi": "10.1016/j.scitotenv.2021.149555",
+     "year": "2021",
+     "journal": "Sci Total Environ",
+     "cited": 68
+    },
+    {
+     "title": "Status and prospects of atmospheric microplastics: A review of methods, occurrence, composition, source and health risks.",
+     "doi": "10.1016/j.envpol.2022.119173",
+     "year": "2022",
+     "journal": "Environ Pollut",
+     "cited": 46
+    }
+   ]
+  },
+  {
+   "group": "source",
+   "parameter": "Artificial turf / rubber granules",
+   "query": "\"artificial turf\" OR \"synthetic turf\" OR \"crumb rubber\" OR \"artificial grass\" OR \"rubber granule\" OR \"infill\"",
+   "air_corpus_n": 1,
+   "air_corpus_pct": 0.12,
+   "all_mp_n": 32,
+   "all_mp_pct": 0.14,
+   "top": [
+    {
+     "title": "Airborne microplastic emissions from synthetic sports surfaces and associated health risks to children.",
+     "doi": "10.1007/s10653-026-03043-9",
+     "year": "2026",
+     "journal": "Environ Geochem Health",
+     "cited": 0
+    }
+   ]
+  },
+  {
+   "group": "source",
+   "parameter": "Landscaping: mowing / trimmer line",
+   "query": "\"string trimmer\" OR \"grass trimmer\" OR mowing OR \"lawn mower\" OR \"trimmer line\" OR \"brush cutter\" OR landscaping",
+   "air_corpus_n": 0,
+   "air_corpus_pct": 0.0,
+   "all_mp_n": 2,
+   "all_mp_pct": 0.01,
+   "top": []
+  },
+  {
+   "group": "source",
+   "parameter": "Litter / environmental waste",
+   "query": "litter OR \"waste bin\" OR \"waste bins\" OR \"mismanaged plastic\"",
+   "air_corpus_n": 18,
+   "air_corpus_pct": 2.16,
+   "all_mp_n": 530,
+   "all_mp_pct": 2.26,
+   "top": [
+    {
+     "title": "Examination of the ocean as a source for atmospheric microplastics.",
+     "doi": "10.1371/journal.pone.0232746",
+     "year": "2020",
+     "journal": "PLoS One",
+     "cited": 207
+    },
+    {
+     "title": "Microplastics as an emerging source of particulate air pollution: A critical review.",
+     "doi": "10.1016/j.jhazmat.2021.126245",
+     "year": "2021",
+     "journal": "J Hazard Mater",
+     "cited": 196
+    },
+    {
+     "title": "Occurrence and spatial distribution of phthalate esters in sediments of the Bohai and Yellow seas.",
+     "doi": "10.1016/j.scitotenv.2018.10.438",
+     "year": "2019",
+     "journal": "Sci Total Environ",
+     "cited": 63
+    },
+    {
+     "title": "Microplastics in urban catchments: Review of sources, pathways, and entry into stormwater.",
+     "doi": "10.1016/j.scitotenv.2022.159781",
+     "year": "2023",
+     "journal": "Sci Total Environ",
+     "cited": 58
+    },
+    {
+     "title": "Plastic ingestion by juvenile polar cod (<i>Boreogadus saida</i>) in the Arctic Ocean.",
+     "doi": "10.1007/s00300-018-2283-8",
+     "year": "2018",
+     "journal": "Polar Biol",
+     "cited": 55
+    }
+   ]
+  },
+  {
+   "group": "source",
+   "parameter": "Sea spray",
+   "query": "\"sea spray\" OR \"sea-to-air\" OR \"sea surface microlayer\" OR \"ocean emission\"",
+   "air_corpus_n": 11,
+   "air_corpus_pct": 1.32,
+   "all_mp_n": 29,
+   "all_mp_pct": 0.12,
+   "top": [
+    {
+     "title": "Examination of the ocean as a source for atmospheric microplastics.",
+     "doi": "10.1371/journal.pone.0232746",
+     "year": "2020",
+     "journal": "PLoS One",
+     "cited": 207
+    },
+    {
+     "title": "Experimental evidence of plastic particles transfer at the water-air interface through bubble bursting.",
+     "doi": "10.1016/j.envpol.2021.116949",
+     "year": "2021",
+     "journal": "Environ Pollut",
+     "cited": 27
+    },
+    {
+     "title": "Unraveling the Marine Microplastic Cycle: The First Simultaneous Data Set for Air, Sea Surface Microlayer, and Underlying Water.",
+     "doi": "10.1021/acs.est.3c05002",
+     "year": "2023",
+     "journal": "Environ Sci Technol",
+     "cited": 19
+    },
+    {
+     "title": "Marine plastics alter the organic matter composition of the air-sea boundary layer, with influences on CO<sub>2</sub> exchange: a large-scale analysis method to explore future ocean scenarios.",
+     "doi": "10.1016/j.scitotenv.2022.159624",
+     "year": "2023",
+     "journal": "Sci Total Environ",
+     "cited": 6
+    },
+    {
+     "title": "Aerosols Generated in the Wastewater Treatment Process Are a Potential Source of Airborne Microplastics.",
+     "doi": "10.1021/acs.est.4c11495",
+     "year": "2025",
+     "journal": "Environ Sci Technol",
+     "cited": 5
+    }
+   ]
+  },
+  {
+   "group": "source",
+   "parameter": "Aerosolisation from freshwater surfaces",
+   "query": "\"bubble burst\" OR \"bubble bursting\" OR \"lake spray\" OR \"freshwater aerosol\" OR \"water-to-air\" OR \"water to air\"",
+   "air_corpus_n": 22,
+   "air_corpus_pct": 2.63,
+   "all_mp_n": 75,
+   "all_mp_pct": 0.32,
+   "top": [
+    {
+     "title": "A Review of Microplastics in Table Salt, Drinking Water, and Air: Direct Human Exposure.",
+     "doi": "10.1021/acs.est.9b04535",
+     "year": "2020",
+     "journal": "Environ Sci Technol",
+     "cited": 599
+    },
+    {
+     "title": "Examination of the ocean as a source for atmospheric microplastics.",
+     "doi": "10.1371/journal.pone.0232746",
+     "year": "2020",
+     "journal": "PLoS One",
+     "cited": 207
+    },
+    {
+     "title": "Airborne microplastics: a review study on method for analysis, occurrence, movement and risks.",
+     "doi": "10.1007/s10661-019-7842-0",
+     "year": "2019",
+     "journal": "Environ Monit Assess",
+     "cited": 182
+    },
+    {
+     "title": "Exposure of Human Lung Cells to Polystyrene Microplastics Significantly Retards Cell Proliferation and Triggers Morphological Changes.",
+     "doi": "10.1021/acs.chemrestox.0c00486",
+     "year": "2021",
+     "journal": "Chem Res Toxicol",
+     "cited": 180
+    },
+    {
+     "title": "Concentrations of tire wear microplastics and other traffic-derived non-exhaust particles in the road environment.",
+     "doi": "10.1016/j.envint.2022.107618",
+     "year": "2022",
+     "journal": "Environ Int",
+     "cited": 80
+    }
+   ]
+  },
+  {
+   "group": "space",
+   "parameter": "Urban morphology / street canyon",
+   "query": "\"street canyon\" OR \"urban morphology\" OR \"building density\" OR \"sky view\" OR \"urban form\" OR \"urban canyon\"",
+   "air_corpus_n": 0,
+   "air_corpus_pct": 0.0,
+   "all_mp_n": 0,
+   "all_mp_pct": 0.0,
+   "top": []
+  },
+  {
+   "group": "space",
+   "parameter": "Vegetation / leaf area index",
+   "query": "leaf OR leaves OR foliar OR tree OR trees OR vegetation OR canopy",
+   "air_corpus_n": 39,
+   "air_corpus_pct": 4.67,
+   "all_mp_n": 628,
+   "all_mp_pct": 2.68,
+   "top": [
+    {
+     "title": "Microplastic abundance in atmospheric deposition within the Metropolitan area of Hamburg, Germany.",
+     "doi": "10.1016/j.scitotenv.2019.05.405",
+     "year": "2019",
+     "journal": "Sci Total Environ",
+     "cited": 417
+    },
+    {
+     "title": "Microplastics as an emerging source of particulate air pollution: A critical review.",
+     "doi": "10.1016/j.jhazmat.2021.126245",
+     "year": "2021",
+     "journal": "J Hazard Mater",
+     "cited": 196
+    },
+    {
+     "title": "Terrestrial plants as a potential temporary sink of atmospheric microplastics during transport.",
+     "doi": "10.1016/j.scitotenv.2020.140523",
+     "year": "2020",
+     "journal": "Sci Total Environ",
+     "cited": 112
+    },
+    {
+     "title": "Mangrove leaves: An undeniably important sink of MPs from tidal water and air.",
+     "doi": "10.1016/j.jhazmat.2021.128138",
+     "year": "2022",
+     "journal": "J Hazard Mater",
+     "cited": 37
+    },
+    {
+     "title": "Microplastics retained in stormwater control measures: Where do they come from and where do they go?",
+     "doi": "10.1016/j.watres.2021.118008",
+     "year": "2022",
+     "journal": "Water Res",
+     "cited": 36
+    }
+   ]
+  },
+  {
+   "group": "space",
+   "parameter": "Resuspension",
+   "query": "resuspension OR re-suspension OR resuspended",
+   "air_corpus_n": 25,
+   "air_corpus_pct": 2.99,
+   "all_mp_n": 134,
+   "all_mp_pct": 0.57,
+   "top": [
+    {
+     "title": "Airborne microplastics: Occurrence, sources, fate, risks and mitigation.",
+     "doi": "10.1016/j.scitotenv.2022.159943",
+     "year": "2023",
+     "journal": "Sci Total Environ",
+     "cited": 88
+    },
+    {
+     "title": "Sources and fate of atmospheric microplastics revealed from inverse and dispersion modelling: From global emissions to deposition.",
+     "doi": "10.1016/j.jhazmat.2022.128585",
+     "year": "2022",
+     "journal": "J Hazard Mater",
+     "cited": 60
+    },
+    {
+     "title": "Microplastics in freshwater and marine ecosystems: Occurrence, characterization, sources, distribution dynamics, fate, transport processes, potential mitigation strategies, and policy interventions.",
+     "doi": "10.1016/j.ecoenv.2025.118036",
+     "year": "2025",
+     "journal": "Ecotoxicol Environ Saf",
+     "cited": 48
+    },
+    {
+     "title": "Atmospheric Resuspension of Microplastics from Bare Soil Regions.",
+     "doi": "10.1021/acs.est.4c01252",
+     "year": "2024",
+     "journal": "Environ Sci Technol",
+     "cited": 19
+    },
+    {
+     "title": "Characterization and quantification of microplastics in indoor environments.",
+     "doi": "10.1016/j.heliyon.2023.e15901",
+     "year": "2023",
+     "journal": "Heliyon",
+     "cited": 17
+    }
+   ]
+  },
+  {
+   "group": "space",
+   "parameter": "Topography / elevation",
+   "query": "topography OR elevation OR altitude OR terrain",
+   "air_corpus_n": 32,
+   "air_corpus_pct": 3.83,
+   "all_mp_n": 207,
+   "all_mp_pct": 0.88,
+   "top": [
+    {
+     "title": "Micro- and Nanoplastics in Alpine Snow: A New Method for Chemical Identification and (Semi)Quantification in the Nanogram Range.",
+     "doi": "10.1021/acs.est.9b07540",
+     "year": "2020",
+     "journal": "Environ Sci Technol",
+     "cited": 191
+    },
+    {
+     "title": "Direct radiative effects of airborne microplastics.",
+     "doi": "10.1038/s41586-021-03864-x",
+     "year": "2021",
+     "journal": "Nature",
+     "cited": 178
+    },
+    {
+     "title": "Evidence of free tropospheric and long-range transport of microplastic at Pic du Midi Observatory.",
+     "doi": "10.1038/s41467-021-27454-7",
+     "year": "2021",
+     "journal": "Nat Commun",
+     "cited": 129
+    },
+    {
+     "title": "Temporal Archive of Atmospheric Microplastic Deposition Presented in Ombrotrophic Peat.",
+     "doi": "10.1021/acs.estlett.1c00697",
+     "year": "2021",
+     "journal": "Environ Sci Technol Lett",
+     "cited": 27
+    },
+    {
+     "title": "Biomonitoring of Airborne Microplastic Deposition in Semi-Natural and Rural Sites Using the Moss <i>Hypnum cupressiforme</i>.",
+     "doi": "10.3390/plants12050977",
+     "year": "2023",
+     "journal": "Plants (Basel)",
+     "cited": 20
+    }
+   ]
+  },
+  {
+   "group": "method",
+   "parameter": "High temporal resolution / diurnal cycle",
+   "query": "diurnal OR hourly OR \"high temporal resolution\" OR \"high-resolution temporal\"",
+   "air_corpus_n": 11,
+   "air_corpus_pct": 1.32,
+   "all_mp_n": 22,
+   "all_mp_pct": 0.09,
+   "top": [
+    {
+     "title": "Airborne Microplastic Concentrations in Five Megacities of Northern and Southeast China.",
+     "doi": "10.1021/acs.est.1c03618",
+     "year": "2021",
+     "journal": "Environ Sci Technol",
+     "cited": 123
+    },
+    {
+     "title": "Exploring the Transport Path of Oceanic Microplastics in the Atmosphere.",
+     "doi": "10.1021/acs.est.4c03216",
+     "year": "2024",
+     "journal": "Environ Sci Technol",
+     "cited": 23
+    },
+    {
+     "title": "High temporal resolution records of outdoor and indoor airborne microplastics.",
+     "doi": "10.1007/s11356-022-24935-0",
+     "year": "2023",
+     "journal": "Environ Sci Pollut Res Int",
+     "cited": 21
+    },
+    {
+     "title": "Dynamic fluctuations in plant leaf interception of airborne microplastics.",
+     "doi": "10.1016/j.scitotenv.2023.167877",
+     "year": "2024",
+     "journal": "Sci Total Environ",
+     "cited": 16
+    },
+    {
+     "title": "A Flow-through Passive Sampler for Microplastics in Air.",
+     "doi": "10.1021/acs.est.2c07016",
+     "year": "2023",
+     "journal": "Environ Sci Technol",
+     "cited": 13
+    }
+   ]
+  },
+  {
+   "group": "method",
+   "parameter": "Real-time / automated measurement",
+   "query": "\"real-time\" OR \"online monitoring\" OR \"automated detection\" OR \"continuous monitoring\"",
+   "air_corpus_n": 8,
+   "air_corpus_pct": 0.96,
+   "all_mp_n": 265,
+   "all_mp_pct": 1.13,
+   "top": [
+    {
+     "title": "Airborne microplastics and SARS-CoV-2 in total suspended particles in the area surrounding the largest medical centre in Latin America.",
+     "doi": "10.1016/j.envpol.2021.118299",
+     "year": "2022",
+     "journal": "Environ Pollut",
+     "cited": 39
+    },
+    {
+     "title": "Impact of vehicle type, tyre feature and driving behaviour on tyre wear under real-world driving conditions.",
+     "doi": "10.1016/j.scitotenv.2022.156950",
+     "year": "2022",
+     "journal": "Sci Total Environ",
+     "cited": 33
+    },
+    {
+     "title": "MOF Nanosheet-Functionalized Poly(lactic acid) Meta-membranes for Long-Term Air Purification and Intelligent Monitoring.",
+     "doi": "10.1021/acsami.4c12064",
+     "year": "2024",
+     "journal": "ACS Appl Mater Interfaces",
+     "cited": 5
+    },
+    {
+     "title": "Chemical characterization of microplastic particles formed in airborne waste discharged from sewer pipe repairs.",
+     "doi": "10.1039/d3em00193h",
+     "year": "2023",
+     "journal": "Environ Sci Process Impacts",
+     "cited": 2
+    },
+    {
+     "title": "Synergistic effects of microplastics and bioaerosols: emerging trends in urban air pollution complexification and public health implications.",
+     "doi": "10.1016/j.envres.2025.122808",
+     "year": "2025",
+     "journal": "Environ Res",
+     "cited": 1
+    }
+   ]
+  },
+  {
+   "group": "method",
+   "parameter": "Dispersion / transport model",
+   "query": "\"dispersion model\" OR \"transport model\" OR HYSPLIT OR \"Lagrangian\" OR \"chemical transport model\"",
+   "air_corpus_n": 24,
+   "air_corpus_pct": 2.87,
+   "all_mp_n": 107,
+   "all_mp_pct": 0.46,
+   "top": [
+    {
+     "title": "Constraining the atmospheric limb of the plastic cycle.",
+     "doi": "10.1073/pnas.2020719118",
+     "year": "2021",
+     "journal": "Proc Natl Acad Sci U S A",
+     "cited": 256
+    },
+    {
+     "title": "Shape Matters: Long-Range Transport of Microplastic Fibers in the Atmosphere.",
+     "doi": "10.1021/acs.est.3c08209",
+     "year": "2024",
+     "journal": "Environ Sci Technol",
+     "cited": 66
+    },
+    {
+     "title": "Efficient Atmospheric Transport of Microplastics over Asia and Adjacent Oceans.",
+     "doi": "10.1021/acs.est.1c07825",
+     "year": "2022",
+     "journal": "Environ Sci Technol",
+     "cited": 63
+    },
+    {
+     "title": "Atmospheric transport of microplastics during a dust storm.",
+     "doi": "10.1016/j.chemosphere.2021.133456",
+     "year": "2022",
+     "journal": "Chemosphere",
+     "cited": 35
+    },
+    {
+     "title": "Atmospheric deposition of microplastics in a rural region of North China Plain.",
+     "doi": "10.1016/j.scitotenv.2023.162947",
+     "year": "2023",
+     "journal": "Sci Total Environ",
+     "cited": 32
+    }
+   ]
+  },
+  {
+   "group": "method",
+   "parameter": "Digital twin",
+   "query": "\"digital twin\"",
+   "air_corpus_n": 0,
+   "air_corpus_pct": 0.0,
+   "all_mp_n": 3,
+   "all_mp_pct": 0.01,
+   "top": []
+  },
+  {
+   "group": "method",
+   "parameter": "Machine learning",
+   "query": "\"machine learning\" OR \"deep learning\" OR \"random forest\"",
+   "air_corpus_n": 9,
+   "air_corpus_pct": 1.08,
+   "all_mp_n": 516,
+   "all_mp_pct": 2.2,
+   "top": [
+    {
+     "title": "Concentrations of tire wear microplastics and other traffic-derived non-exhaust particles in the road environment.",
+     "doi": "10.1016/j.envint.2022.107618",
+     "year": "2022",
+     "journal": "Environ Int",
+     "cited": 80
+    },
+    {
+     "title": "Impact of vehicle type, tyre feature and driving behaviour on tyre wear under real-world driving conditions.",
+     "doi": "10.1016/j.scitotenv.2022.156950",
+     "year": "2022",
+     "journal": "Sci Total Environ",
+     "cited": 33
+    },
+    {
+     "title": "Using machine learning to reveal drivers of soil microplastics and assess their stock: A national-scale study.",
+     "doi": "10.1016/j.jhazmat.2024.135466",
+     "year": "2024",
+     "journal": "J Hazard Mater",
+     "cited": 11
+    },
+    {
+     "title": "A review on advancements in atmospheric microplastics research: The pivotal role of machine learning.",
+     "doi": "10.1016/j.scitotenv.2024.173966",
+     "year": "2024",
+     "journal": "Sci Total Environ",
+     "cited": 8
+    },
+    {
+     "title": "Unveiling the systemic impact of airborne microplastics: Integrating breathomics and machine learning with dual-tissue transcriptomics.",
+     "doi": "10.1016/j.jhazmat.2025.137781",
+     "year": "2025",
+     "journal": "J Hazard Mater",
+     "cited": 7
+    }
+   ]
+  },
+  {
+   "group": "method",
+   "parameter": "Pollen / bioaerosol confusion",
+   "query": "pollen OR bioaerosol OR bioaerosols",
+   "air_corpus_n": 5,
+   "air_corpus_pct": 0.6,
+   "all_mp_n": 27,
+   "all_mp_pct": 0.12,
+   "top": [
+    {
+     "title": "Epithelial barrier hypothesis: Effect of the external exposome on the microbiome and epithelial barriers in allergic disease.",
+     "doi": "10.1111/all.15240",
+     "year": "2022",
+     "journal": "Allergy",
+     "cited": 317
+    },
+    {
+     "title": "A fluorescence approach for an online measurement technique of atmospheric microplastics.",
+     "doi": "10.1039/d4ea00010b",
+     "year": "2024",
+     "journal": "Environ Sci Atmos",
+     "cited": 9
+    },
+    {
+     "title": "Airborne microplastic monitoring: Developing a simplified outdoor sampling approach using pollen monitoring equipment.",
+     "doi": "10.1016/j.jhazmat.2024.136129",
+     "year": "2024",
+     "journal": "J Hazard Mater",
+     "cited": 6
+    },
+    {
+     "title": "Synergistic effects of microplastics and bioaerosols: emerging trends in urban air pollution complexification and public health implications.",
+     "doi": "10.1016/j.envres.2025.122808",
+     "year": "2025",
+     "journal": "Environ Res",
+     "cited": 1
+    },
+    {
+     "title": "From waste to workplace: Airborne microplastics and endotoxins in an indoor industrial environment.",
+     "doi": "10.1016/j.ijheh.2026.114789",
+     "year": "2026",
+     "journal": "Int J Hyg Environ Health",
+     "cited": 0
+    }
+   ]
+  }
+ ],
+ "core_query": "(TITLE:microplastic* OR ABSTRACT:microplastic*) AND (TITLE:(airborne OR atmospheric OR atmosphere OR \"air\") OR ABSTRACT:(\"airborne\" OR \"atmospheric deposition\" OR \"suspended atmospheric\" OR \"atmospheric microplastic*\" OR \"air samples\"))",
+ "all_query": "(TITLE:microplastic* OR ABSTRACT:microplastic*)",
+ "date": "2026-09-27",
+ "source": "Europe PMC REST API"
+}

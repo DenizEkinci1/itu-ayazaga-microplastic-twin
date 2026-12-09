@@ -1,0 +1,474 @@
+# İTÜ Ayazağa digital twin — all model parameters.
+# Rule: every parameter has the form {value, unit, source | assumption: true, note}.
+# assumption: true → no literature value was found; the justification is in the note field.
+# The code holds no model constant of its own; all are read from here.
+
+meta:
+  seed: {value: 20250401, unit: "-", assumption: true, note: "Fixed seed for reproducibility"}
+  timezone: {value: "Europe/Istanbul", unit: "-", source: "Türkiye has used permanent UTC+3 since 2016 (no daylight saving time)", note: "The offset must be +03:00 at every hour"}
+  periods:
+    value:
+      - {name: spring, start: "2025-04-01", end: "2025-06-30"}
+      - {name: winter, start: "2025-10-01", end: "2025-12-31"}
+    unit: date
+    source: "User request (April–June, October–December)"
+  block_hours: {value: 4, unit: h, source: "User request (6 blocks per day)", note: "Block mean: 00–04, 04–08, …"}
+  campus_ref:
+    value: {lat: 41.10500, lon: 29.02500}
+    unit: deg
+    source: "Wikipedia – İTÜ Ayazağa coordinate; used for the meteorology and prayer-time queries"
+
+points:
+  value:
+    - {id: 1, name: "Akademik Gate", kind: vehicle_gate, lat: 41.10636, lon: 29.01511, georef_error_m: 11, coef_traffic: 3.0, coef_people: 0.3, coef_vehicle: 1.0, canopy_cover: 0.35, wind_exposure: 1.00, is_water: false}
+    - {id: 2, name: "Arı Gate", kind: pedestrian_gate, lat: 41.10831, lon: 29.02221, georef_error_m: 20, coef_traffic: 5.0, coef_people: 3.0, coef_vehicle: 0.0, canopy_cover: 0.15, wind_exposure: 1.00, is_water: false}
+    - {id: 3, name: "1773 Gate (Katar St.)", kind: vehicle_gate, lat: 41.10874, lon: 29.02901, georef_error_m: 37, coef_traffic: 3.5, coef_people: 0.5, coef_vehicle: 1.0, canopy_cover: 0.15, wind_exposure: 1.15, is_water: false}
+    - {id: 4, name: "Vadi Dormitories", kind: dormitory, lat: 41.10878, lon: 29.03543, georef_error_m: 13, coef_traffic: 1.0, coef_people: 2.0, coef_vehicle: 0.3, canopy_cover: 0.60, wind_exposure: 1.05, is_water: false}
+    - {id: 5, name: "Library / café / sports hall", kind: library_hub, lat: 41.10350, lon: 29.02182, georef_error_m: 59, coef_traffic: 1.0, coef_people: 4.0, coef_vehicle: 0.3, canopy_cover: 0.30, wind_exposure: 0.90, is_water: false}
+    - {id: 6, name: "Faculty of Chemical and Metallurgical Engineering", kind: faculty, lat: 41.10447, lon: 29.02698, georef_error_m: 40, coef_traffic: 1.2, coef_people: 2.0, coef_vehicle: 0.6, canopy_cover: 0.30, wind_exposure: 0.90, is_water: false}
+    - {id: 7, name: "MEMTEK", kind: lab, lat: 41.10109, lon: 29.02635, georef_error_m: 40, coef_traffic: 0.8, coef_people: 0.6, coef_vehicle: 0.3, canopy_cover: 0.40, wind_exposure: 0.95, is_water: false}
+    - {id: 8, name: "Pond (Gölet)", kind: pond, lat: 41.10252, lon: 29.03094, georef_error_m: 40, coef_traffic: 0.2, coef_people: 0.8, coef_vehicle: 0.0, canopy_cover: 0.55, wind_exposure: 1.10, is_water: true}
+    - {id: 9, name: "Etiler Gate", kind: vehicle_gate, lat: 41.09962, lon: 29.03215, georef_error_m: 21, coef_traffic: 2.0, coef_people: 0.3, coef_vehicle: 1.0, canopy_cover: 0.65, wind_exposure: 0.80, is_water: false}
+  unit: mixed
+  source: "User photograph (affine georeferencing; control points from OSM/Nominatim) + the user's point descriptions"
+  assumption_fields: [coef_traffic, coef_people, coef_vehicle, canopy_cover, wind_exposure]
+  note: >
+    coef_traffic: Arı Gate 5x, library 1x (user example); the others follow distance to the main road and gate type (ASSUMPTION).
+    coef_people: highest at the library, Arı Gate second (user). canopy_cover: rough estimate of the green cover in the photograph (ASSUMPTION).
+    wind_exposure: point 3 has the highest elevation (143 m) and an open road; point 9 lies at the valley floor (30 m) and is sheltered; point 8 is an open water surface (ASSUMPTION).
+    Elevations are taken in code from the Copernicus DEM (Open-Meteo Elevation API) and are not stored here.
+
+meteo:
+  variables:
+    value: [temperature_2m, relative_humidity_2m, precipitation, surface_pressure, wind_speed_10m, wind_direction_10m, boundary_layer_height]
+    unit: "-"
+    source: "Open-Meteo Historical Weather API (ERA5/ERA5-Land best_match), https://open-meteo.com/en/docs/historical-weather-api"
+  lapse_rate: {value: 0.0065, unit: K/m, source: "ICAO standard atmosphere (ISO 2533:1975), tropospheric temperature lapse rate"}
+  canopy_wind_reduction_leafoff: {value: 0.33, unit: fraction, source: "Heisler 1990, ASHRAE Trans. 96(1):1389–1396 — leafless mature canopy reduces wind by ≈33%"}
+  canopy_wind_reduction_leafon: {value: 0.50, unit: fraction, assumption: true, note: "In Heisler 1990 the combined tree + building effect is 70% in summer and 65% in winter; 50% was chosen for the leafed-canopy share alone (0.33 < x < 0.70)"}
+  pond_rh_offset: {value: 5.0, unit: "%RH", assumption: true, note: "Humidity increase over an open water surface; capped at 100"}
+  pond_temp_damping: {value: 0.15, unit: fraction, assumption: true, note: "Thermal inertia of the water body: the daily temperature swing at the pond point is damped by 15%"}
+  wind_speed_min: {value: 0.1, unit: m/s, assumption: true, note: "Lower bound that prevents division by zero in the dilution term"}
+
+phenology:
+  leafout_start: {value: "04-10", unit: MM-DD, assumption: true, note: "Belgrad Forest oak–beech; no exact date found (LITERATURE §6)"}
+  leafout_full: {value: "05-10", unit: MM-DD, assumption: true, note: "Full leaf-out"}
+  senescence_start: {value: "10-25", unit: MM-DD, assumption: true, note: "Start of leaf fall"}
+  leafoff_complete: {value: "11-30", unit: MM-DD, assumption: true, note: "Leafless in December"}
+
+calendar:
+  holidays_source: {value: "https://date.nager.at/api/v3/PublicHolidays/2025/TR", unit: url, source: "Nager.Date (2025 public holidays of Türkiye; cross-checked against official lists: Kariyer.net, CottGroup)"}
+  holiday_eve_halfdays:
+    value:
+      - {date: "2025-03-29", name: "Eve of Ramadan Feast (Ramazan Bayramı arifesi)"}
+      - {date: "2025-06-05", name: "Eve of Feast of Sacrifice (Kurban Bayramı arifesi)"}
+      - {date: "2025-10-28", name: "Eve of Republic Day (Cumhuriyet Bayramı arifesi)"}
+    unit: date
+    source: "Law No. 2394 on National Holidays and General Holidays (holiday eves and the afternoon of 28 October); 2025 dates: Kariyer.net / CottGroup 2025 public holiday lists"
+  halfday_start_hour: {value: 13, unit: h, source: "Law No. 2394 — holiday eves are a holiday from 13:00"}
+  academic_periods:
+    value:
+      - {start: "2025-02-17", end: "2025-03-30", period: lecture, term: spring}
+      - {start: "2025-03-31", end: "2025-04-04", period: spring_break, term: spring}
+      - {start: "2025-04-05", end: "2025-05-30", period: lecture, term: spring}
+      - {start: "2025-05-31", end: "2025-06-09", period: pre_final, term: spring}
+      - {start: "2025-06-10", end: "2025-06-23", period: final, term: spring}
+      - {start: "2025-06-24", end: "2025-06-27", period: makeup_exams, term: spring}
+      - {start: "2025-06-28", end: "2025-07-06", period: summer_break, term: summer}
+      - {start: "2025-09-16", end: "2025-09-28", period: registration, term: fall}
+      - {start: "2025-09-29", end: "2026-01-02", period: lecture, term: fall}
+    unit: date
+    source: "İTÜ Registrar (ÖİDB) academic calendar: 2024-25 (akademikyil=2, takvimadi=15) and 2025-26 (akademikyil=564, takvimadi=15), https://www.takvim.sis.itu.edu.tr/"
+    note: "The midterm week is not in the calendar (set by each instructor); no break is defined in fall 2025-26; between 30.05 and 10.06 lectures have ended and finals have not started"
+  orientation_day: {value: "2025-10-01", unit: date, source: "İTÜ 2025-26 calendar: orientation on 1 October 2025, 15:30"}
+  prayer_method: {value: 13, unit: "-", source: "Aladhan API method 13 = Presidency of Religious Affairs (Diyanet); matches Diyanet Istanbul (9541) noon prayer times within ±1 min (comparison 19.09–18.10.2026)"}
+  prayer_api: {value: "https://api.aladhan.com/v1/calendar/{year}/{month}?latitude={lat}&longitude={lon}&method={method}", unit: url, source: "https://aladhan.com/prayer-times-api"}
+
+events:
+  scrape_url: {value: "https://etkinlik.itu.edu.tr/EtkinlikDetay.aspx?etkinlik={id}", unit: url, source: "İTÜ event system"}
+  scrape_id_range: {value: [2470, 2720], unit: id, source: "Exploration: ID 2480 ≈ May 2024, 2650 ≈ June 2026, 2750+ empty"}
+  scrape_delay_s: {value: 0.25, unit: s, assumption: true, note: "Polite delay between requests to the server"}
+  campus_keyword: {value: "Ayazağa", unit: "-", source: "'Mekan' (venue) field of etkinlik.itu.edu.tr; matched against the Turkish source text"}
+  online_keywords: {value: ["Web", "Online", "Çevrimiçi", "Zoom"], unit: "-", assumption: true, note: "Non-physical events are filtered out; the words are matched against the Turkish source venue text"}
+  category_map:
+    value: {"Akademik": academic, "Profesyonel Yaşam": professional_life, "Kültür&Sanat": culture_arts, "Spor": sports, "Diğer Etkinlikler": other, "İTÜ 250. Yıl": itu_250th_anniversary}
+    unit: "-"
+    source: "Category labels of etkinlik.itu.edu.tr ('Etkinlik Kategorisi' field), mapped to English at ingest; unknown or empty labels become 'other'"
+  career_summit_keyword: {value: "Kariyer Zirvesi", unit: "-", source: "Title of İTÜ's Career Summit as written on etkinlik.itu.edu.tr; matched against the Turkish source title"}
+  attendance_by_category:
+    value: {academic: 80, professional_life: 400, culture_arts: 250, sports: 300, other: 150, itu_250th_anniversary: 150, career_summit: 3000}
+    unit: people/day
+    assumption: true
+    note: "Event pages give no attendance; estimated by category. A title containing career_summit_keyword gets the career_summit value"
+  synthetic:
+    value:
+      - {category: sports, title: "On-campus sports tournament (synthetic)", count_per_period: 4, duration_h: 4, start_hour: 14, attendance: 300, weekday_only: false}
+      - {category: culture_arts, title: "Student club concert (synthetic)", count_per_period: 3, duration_h: 3, start_hour: 19, attendance: 400, weekday_only: true}
+      - {category: other, title: "Club fair / stand day (synthetic)", count_per_period: 2, duration_h: 7, start_hour: 10, attendance: 1500, weekday_only: true}
+    unit: mixed
+    assumption: true
+    note: "Fills in event types under-represented in the scraped data (sports, concerts, fairs); all have synthetic_event=true. Dates are drawn from in-period days with the seed"
+  default_point: {value: 5, unit: point_id, assumption: true, note: "Scraped events without coordinates are assigned to the library–café hub (5)"}
+  keyword_point:
+    value: {"MEM-TEK": 7, "MEMTEK": 7, "Kimya": 6, "Kütüphane": 5, "Stadyum": 7, "Vadi": 4, "Gölet": 8}
+    unit: point_id
+    assumption: true
+    note: "If an event without coordinates contains one of these words in its title or venue, it is assigned to that point, otherwise to default_point. The keys are Turkish words matched against the Turkish source text"
+  default_end_hour: {value: 18, unit: h, assumption: true, note: "Daily end hour for multi-day records whose end time appears before or equal to the start (e.g. 08:12 → 08:12 next day)"}
+  max_single_event_days: {value: 7, unit: days, assumption: true, note: "Longer records (certificate programmes, application periods) count as recurring programmes that create no daily crowd effect"}
+  synthetic_venue_point:
+    value: {sports: 7, culture_arts: 5, other: 5}
+    unit: point_id
+    assumption: true
+    note: "Sports → point nearest to the stadium (7); concerts/stands → library–café hub (5)"
+
+buildings:
+  schema:
+    value: {building_id: string, name: string, lat: float64, lon: float64, height_m: float64, floors: Int64, footprint_m2: float64, use: string, source: string, geometry_wkt: string, in_campus: bool}
+    unit: "-"
+    source: "User's overpass-turbo OSM export (data/raw/buildings_osm.geojson, 2026-09-24)"
+    note: "height_m precedence: OSM height → building:levels (+roof:levels) × floor height → default floors by building type"
+  source_file: {value: "data/raw/buildings_osm.geojson", unit: path, source: "User: export (1).geojson (overpass-turbo, 387 polygons)"}
+  campus_boundary_file: {value: "data/raw/itu_campus_boundary.json", unit: path, source: "OpenStreetMap way 549717756 (amenity=university, İTÜ Ayazağa), Nominatim lookup 2026-09-25"}
+  floor_height_m: {value: 3.2, unit: m, assumption: true, note: "Height per floor (typical values between ≈3.0 for housing and ≈3.5 for offices/education)"}
+  default_levels:
+    value: {university: 4, school: 3, dormitory: 4, residential: 5, apartments: 6, office: 6, commercial: 3, retail: 2, civic: 3, kindergarten: 2, shed: 1, roof: 1, construction: 2, default: 3}
+    unit: floors
+    assumption: true
+    note: "Default number of floors by type when OSM has neither height nor building:levels"
+
+fetch:
+  http_timeout_s: {value: 60, unit: s, assumption: true, note: "Network request timeout (operational, not a model constant)"}
+
+traffic:
+  ckan_package: {value: "https://data.ibb.gov.tr/api/3/action/package_show?id=hourly-traffic-density-data-set", unit: url, source: "İBB Open Data Portal — Hourly Traffic Density Data Set"}
+  months:
+    value: ["2024-01", "2024-04", "2024-05", "2024-06", "2024-10", "2024-11", "2024-12", "2025-01"]
+    unit: YYYY-MM
+    source: "Only January is published for 2025 on the İBB portal (CKAN, 2026-09-24). The 2024 months in scope give the profile; the January 2024→2025 ratio gives the annual scale"
+  geohash_precision: {value: 6, unit: characters, source: "The GEOHASH field of the İBB data set has 6 characters"}
+  mainroad_cell: {value: "sxk9u7", unit: geohash, source: "Geohash of Arı Gate (41.10816, 29.02234); Büyükdere Ave. and Katar St. lie in this cell (OSM)"}
+  holidays_2024_source: {value: "https://date.nager.at/api/v3/PublicHolidays/2024/TR", unit: url, source: "Nager.Date — used to classify the 2024 profile days"}
+  holiday_eve_2024:
+    value: ["2024-04-09", "2024-06-15", "2024-10-28"]
+    unit: date
+    source: "Law No. 2394; in 2024 the Ramadan Feast was on 10.04 and the Feast of Sacrifice on 16.06 (Nager.Date 2024) → eves on 09.04 and 15.06; Republic Day eve on 28.10"
+  holiday_eve_rule: {value: {before: weekday, after: saturday}, unit: profile, assumption: true, note: "Holiday eve: weekday profile before noon, Saturday profile after 13:00 (not every holiday-eve type occurs in the 2024 months)"}
+  lanes_total: {value: 6, unit: lanes, source: "OSM: Büyükdere Ave. in front of Arı Gate has 3 lanes in each direction (way 1149362621, 1201464169)"}
+  saturation_flow: {value: 1900, unit: vehicles/h/lane, source: "HCM 2010 (Highway Capacity Manual) base saturation flow 1,900 pc/h/ln"}
+  peak_utilization: {value: 0.70, unit: fraction, assumption: true, note: "The conversion factor to real volume is computed by assuming that the 2024 99th percentile of the İBB probabilistic (probe) count equals 70% of the saturation flow of 6 lanes"}
+  scale_quantile: {value: 0.99, unit: quantile, assumption: true, note: "Upper percentile used for the conversion factor"}
+  min_nb_dispersion: {value: 1.0, unit: "-", assumption: true, note: "Lower bound for the negative binomial k estimate (prevents excessive noise)"}
+
+vehicles:
+  daily_entries_weekday: {value: 5000, unit: vehicles/day, assumption: true, note: "Vehicles entering the campus on a weekday lecture day (≈2,456 academic + administrative staff + students + visitors + shuttles); no gate count was found"}
+  period_multiplier:
+    value: {lecture: 1.0, final: 0.85, pre_final: 0.70, makeup_exams: 0.60, summer_break: 0.45, spring_break: 0.55}
+    unit: fraction
+    assumption: true
+    note: "Vehicle entries by academic period; staff and examinees during finals, only staff during the summer break"
+  daytype_multiplier: {value: {weekend: 0.20, holiday: 0.12, religious_holiday: 0.08}, unit: fraction, assumption: true, note: "Weekends and holidays"}
+  nb_dispersion_daily: {value: 50, unit: "-", assumption: true, note: "Negative binomial k of the daily total (CV ≈ 14%)"}
+  entry_profile_weekday:
+    value: [2, 1, 1, 1, 2, 6, 20, 55, 95, 60, 35, 25, 30, 40, 30, 20, 15, 12, 10, 8, 6, 5, 4, 3]
+    unit: weight (hour 0–23)
+    assumption: true
+    note: "08:30 lecture start and the Maslak business-district morning peak (07–09), a second wave before 13:30 (12–13)"
+  entry_profile_weekend:
+    value: [1, 1, 1, 1, 1, 2, 3, 5, 8, 12, 15, 16, 16, 15, 14, 12, 10, 9, 8, 6, 4, 3, 2, 1]
+    unit: weight (hour 0–23)
+    assumption: true
+    note: "Broad daytime weekend profile"
+  dwell_median_h: {value: {morning: 8.5, midday: 4.0, evening: 2.5, night: 1.0}, unit: h, assumption: true, note: "Median dwell time by entry hour (morning 06–10, midday 10–15, evening 15–24, night 00–06)"}
+  dwell_sigma_log: {value: 0.35, unit: "-", assumption: true, note: "Log-normal dwell-time spread"}
+  bucket_hours: {value: {morning: [6, 10], midday: [10, 15], evening: [15, 24], night: [0, 6]}, unit: h, assumption: true, note: "Hour ranges of the dwell-time buckets"}
+  forced_exit_hour: {value: 3, unit: h, assumption: true, note: "Visitor vehicles leave by 03:00 the next day → the night balance converges to the base level"}
+  staff_housing_households: {value: 250, unit: households, assumption: true, note: "User-approved assumption (the number of staff housing units was not found)"}
+  cars_per_household: {value: 0.8, unit: vehicles/household, assumption: true, note: "Car ownership of staff housing residents"}
+  resident_commute_share: {value: {weekday: 0.6, weekend: 0.3}, unit: fraction, assumption: true, note: "Share of staff housing cars that leave the campus and return during the day"}
+  resident_leave_hours: {value: {weekday: [7, 9], weekend: [10, 14]}, unit: h, assumption: true, note: "Departure hour range of staff housing cars"}
+  resident_return_hours: {value: {weekday: [17, 20], weekend: [17, 21]}, unit: h, assumption: true, note: "Return hour range of staff housing cars"}
+  friday_prayer_vehicles: {value: 150, unit: vehicles, assumption: true, note: "External vehicles coming to the campus mosque (Abdülhakim Sancak Mosque, OSM) for the Friday prayer"}
+  friday_arrive_before_min: {value: 30, unit: min, assumption: true, note: "Arrival before the noon prayer time"}
+  friday_leave_after_min: {value: 40, unit: min, assumption: true, note: "Departure after the noon prayer time"}
+  event_car_share: {value: 0.2, unit: fraction, assumption: true, note: "Share of event attendees arriving by car"}
+  car_occupancy: {value: 1.3, unit: people/vehicle, assumption: true, note: "Mean vehicle occupancy"}
+  event_arrive_before_h: {value: 1, unit: h, assumption: true, note: "Arrival before the event"}
+  holiday_eve_afternoon_entry_factor: {value: 0.2, unit: fraction, assumption: true, note: "Entries after 13:00 on a holiday eve"}
+  gate_share: {value: {"1": 0.35, "3": 0.30, "9": 0.20, "istinye": 0.15}, unit: fraction, assumption: true, note: "Vehicle gate shares; İstinye Gate is not a sampling point but counts in the total"}
+  capacity: {value: 5000, unit: vehicles, assumption: true, note: "User-approved car-park upper limit; entries are rejected when full"}
+
+people:
+  turnstile_daily_entries_weekday: {value: 9000, unit: people/day, assumption: true, note: "Main pedestrian entrance of Arı Gate on the metro side; estimate from the daily presence of ≈37,000 students at Ayazağa and the metro share"}
+  period_multiplier:
+    value: {lecture: 1.0, final: 0.80, pre_final: 0.60, makeup_exams: 0.45, summer_break: 0.25, spring_break: 0.35}
+    unit: fraction
+    assumption: true
+    note: "Stays high during finals because of the library and exams; drops at the end of June"
+  daytype_multiplier: {value: {weekend: 0.15, holiday: 0.08, religious_holiday: 0.05}, unit: fraction, assumption: true, note: "Weekends and holidays"}
+  nb_dispersion_daily: {value: 80, unit: "-", assumption: true, note: "Negative binomial k of the daily total"}
+  class_blocks: {value: [[8.5, 12.5], [13.5, 18.5]], unit: h, source: "User: weekday lectures 08:30–12:30 and 13:30–18:30, lunch break 12:30–13:30"}
+  entry_profile_weekday:
+    value: [1, 0, 0, 0, 0, 1, 4, 30, 60, 25, 18, 15, 35, 25, 10, 8, 8, 7, 6, 5, 3, 2, 1, 1]
+    unit: weight (hour 0–23)
+    assumption: true
+    note: "Large wave before 08:30 (07–08), smaller waves between lectures, a second wave before 13:30 (12–13), library/café in the evening"
+  entry_profile_weekend:
+    value: [0, 0, 0, 0, 0, 0, 1, 2, 4, 8, 12, 14, 14, 13, 12, 10, 8, 7, 6, 4, 3, 2, 1, 0]
+    unit: weight (hour 0–23)
+    assumption: true
+    note: "Weekend library and sports hall"
+  dwell_median_h: {value: {morning: 8.0, midday: 5.0, evening: 3.0, night: 1.5}, unit: h, assumption: true, note: "Lecture day: morning entrants leave around 18:30"}
+  dwell_sigma_log: {value: 0.30, unit: "-", assumption: true, note: "Log-normal dwell-time spread"}
+  forced_exit_hour: {value: 2, unit: h, assumption: true, note: "Library/café users leave by 02:00 (the campus shuttle stops at 02:00, YÖKAK KİDR 2024)"}
+  friday_prayer_people: {value: 100, unit: people, assumption: true, note: "External pedestrians entering through Arı Gate for the Friday prayer"}
+  event_share_via_ari: {value: 0.5, unit: fraction, assumption: true, note: "Share of event attendees using Arı Gate (metro)"}
+  capacity: {value: 25000, unit: people, assumption: true, note: "User-approved upper limit of the turnstile balance"}
+  dorm:
+    value: {vadi: 1920, other: 1346}
+    unit: beds
+    source: "Vadi: user (4 blocks × ~480). Other Ayazağa dormitories from the dormitory catalogue: Gölet 664 + Ferhunde Birkan 360 + Ayazağa Girls' 144 + Ayşe Birkan 60 + Gök 60 + Arıoğlu 58 = 1,346"
+  dorm_occupancy_anchors:
+    value: {"04-01": 0.60, "04-05": 0.95, "05-30": 0.95, "06-05": 0.85, "06-10": 0.93, "06-23": 0.60, "06-27": 0.35, "06-30": 0.15, "10-01": 0.95, "12-31": 0.95}
+    unit: fraction
+    assumption: true
+    note: "Full after the spring break; dip before the religious holiday; students go home after finals (user: the population falls at the end of June)"
+  religious_holiday_dorm_factor: {value: 0.45, unit: fraction, assumption: true, note: "Dormitory occupancy factor during the Feast of Sacrifice"}
+  staff_housing_persons_per_household: {value: 3, unit: people, assumption: true, note: "User-approved (250 × 3 = 750)"}
+  staff_housing_occupancy: {value: {normal: 1.0, late_june: 0.7, religious_holiday: 0.5}, unit: fraction, assumption: true, note: "User-approved: 70% in summer, 50% during religious holidays"}
+  evening_hours: {value: [18, 23], unit: h, assumption: true, note: "Evening window in which dormitory/staff housing residents may leave the campus"}
+  base_offcampus_evening: {value: 0.2, unit: fraction, assumption: true, note: "Share of dormitory/staff housing residents off campus between 18:00 and 23:00"}
+  people_unit: {value: 40, unit: people, assumption: true, note: "Number of people around a point (~50 m) for coefficient 1 at the reference activity"}
+  kind_profile:
+    value:
+      library_hub: {weekday: [0.05, 0.03, 0.02, 0.02, 0.02, 0.03, 0.10, 0.35, 0.70, 0.85, 0.90, 0.95, 1.00, 0.95, 0.90, 0.90, 0.85, 0.85, 0.85, 0.80, 0.70, 0.55, 0.35, 0.15], weekend: [0.03, 0.02, 0.01, 0.01, 0.01, 0.01, 0.03, 0.08, 0.20, 0.35, 0.50, 0.55, 0.55, 0.55, 0.55, 0.55, 0.50, 0.45, 0.40, 0.35, 0.30, 0.20, 0.10, 0.05]}
+      faculty: {weekday: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.25, 0.70, 1.00, 1.00, 1.00, 0.55, 0.85, 1.00, 1.00, 1.00, 0.95, 0.60, 0.20, 0.08, 0.03, 0.01, 0.0], weekend: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.02, 0.05, 0.08, 0.10, 0.10, 0.08, 0.08, 0.08, 0.08, 0.06, 0.04, 0.02, 0.01, 0.0, 0.0, 0.0, 0.0]}
+      lab: {weekday: [0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.05, 0.25, 0.70, 0.90, 0.95, 0.90, 0.60, 0.90, 0.95, 0.95, 0.90, 0.70, 0.35, 0.15, 0.08, 0.05, 0.03, 0.02], weekend: [0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.03, 0.08, 0.12, 0.15, 0.15, 0.12, 0.12, 0.12, 0.10, 0.08, 0.05, 0.03, 0.02, 0.01, 0.01, 0.01, 0.01]}
+      dormitory: {weekday: [0.40, 0.25, 0.15, 0.10, 0.08, 0.10, 0.25, 0.60, 0.70, 0.40, 0.25, 0.25, 0.40, 0.35, 0.25, 0.25, 0.30, 0.45, 0.70, 0.85, 0.90, 0.85, 0.70, 0.55], weekend: [0.50, 0.35, 0.20, 0.12, 0.08, 0.08, 0.10, 0.15, 0.25, 0.40, 0.55, 0.60, 0.65, 0.60, 0.55, 0.55, 0.60, 0.65, 0.75, 0.85, 0.85, 0.80, 0.70, 0.60]}
+      pond: {weekday: [0.02, 0.01, 0.0, 0.0, 0.0, 0.02, 0.10, 0.20, 0.15, 0.10, 0.10, 0.15, 0.35, 0.25, 0.15, 0.15, 0.25, 0.55, 0.85, 1.00, 0.80, 0.45, 0.15, 0.05], weekend: [0.02, 0.01, 0.0, 0.0, 0.0, 0.02, 0.10, 0.30, 0.50, 0.70, 0.85, 0.95, 1.00, 1.00, 0.95, 0.95, 0.95, 0.90, 0.80, 0.65, 0.45, 0.25, 0.10, 0.03]}
+    unit: relative (hour 0–23)
+    assumption: true
+    note: "User's lecture hours (08:30–12:30, lunch break, 13:30–18:30; library–café busy after 18:30) and point descriptions; walkers at the pond in the evening and at weekends"
+  final_library_boost: {value: 1.4, unit: factor, assumption: true, note: "Library occupancy rises during the final and pre-final periods"}
+  pond_rain_factor: {value: 0.2, unit: factor, assumption: true, note: "Fewer walkers at the pond during rainy hours"}
+  pond_comfort_temp: {value: [12, 28], unit: °C, assumption: true, note: "Walking drops by 50% outside this range"}
+  pond_cold_factor: {value: 0.5, unit: factor, assumption: true, note: "Factor for temperatures outside the comfort range"}
+
+microplastics:
+  background: {value: 1.5, unit: MP/m³, source: "Outdoor urban level: Dris et al. 2017 (Paris, 0.3–1.5 fibres/m³), Chen et al. 2024 (Taipei, ≈6 MP/m³); ≥10–20 µm regime", note: "Regional background (no local sources)"}
+  k_traffic: {value: 0.7, unit: MP/m³ (per coefficient unit), assumption: true, note: "Local contribution for traffic coefficient 1 at mean traffic; Arı Gate (5x) adds ≈3.5 MP/m³ → roadside total ≈5 MP/m³ (Özen & Mutuk 2025: highest at the main entrance; Brahney 2021: roads 84%)"}
+  k_people: {value: 0.25, unit: MP/m³ (per coefficient unit), assumption: true, note: "Clothing fibres and dust raised by walking (Dris 2017: fibres dominate); activity peak = 1"}
+  k_vehicle: {value: 0.4, unit: MP/m³ (per coefficient unit), assumption: true, note: "On-campus vehicle circulation and gate passages (low speed, brakes/tyres)"}
+  road_anchors:
+    value:
+      - {name: "Büyükdere Ave. – Arı Gate", lat: 41.10843, lon: 29.02220}
+      - {name: "Büyükdere Ave. – Akademik Gate", lat: 41.10660, lon: 29.01480}
+      - {name: "Katar St. – 1773 Gate", lat: 41.10860, lon: 29.02915}
+      - {name: "Kanlı Kavak Road – Etiler Gate", lat: 41.09930, lon: 29.03240}
+    unit: deg
+    source: "OSM road geometries (way 1149362621, 1201464169, 43735549) and gate locations"
+  direction_amplitude: {value: 0.5, unit: "-", assumption: true, note: "If the wind blows from the road to the point (downwind) the traffic contribution is ×1.5, the opposite ×0.5: 1 + a·cos(wind direction − bearing from point to road)"}
+  direction_min_distance_m: {value: 60, unit: m, assumption: true, note: "No direction effect for points on the road (bearing undefined)"}
+  wind_ref: {value: 2.0, unit: m/s, assumption: true, note: "Reference wind (2025 point mean ≈2 m/s)"}
+  wind_exponent: {value: 0.5, unit: "-", assumption: true, note: "Dilution (u_ref/u)^α; α=1 is pure Gaussian dilution, partly offset by wind-driven resuspension (Chen 2024) → 0.5"}
+  blh_ref: {value: 500, unit: m, assumption: true, note: "Reference boundary-layer height"}
+  blh_min: {value: 50, unit: m, assumption: true, note: "Lower bound of the boundary-layer height"}
+  blh_exponent: {value: 0.2, unit: "-", assumption: true, note: "(blh_ref/blh)^γ; accumulation in the shallow night boundary layer. Yoo et al. 2026 (<10 µm) found ≈60% higher values at night; in the ≥10–20 µm regime local sources dominate, so the net night/day ratio can be <1 — reported in the validation"}
+  temp_ref: {value: 15.0, unit: °C, assumption: true, note: "Reference temperature"}
+  temp_coef: {value: 0.03, unit: 1/°C, assumption: true, note: "exp(β(T−Tref)); emission rises with temperature (Wu et al. 2025 R=0.91; Chen et al. 2024 higher in the warm season)"}
+  rh_ref: {value: 70.0, unit: "%", assumption: true, note: "Reference humidity"}
+  rh_coef: {value: 0.005, unit: 1/%, assumption: true, note: "exp(−β(RH−ref)); high humidity increases deposition (Wu et al. 2025 R=−0.84)"}
+  leaf_capture: {value: 0.25, unit: fraction, assumption: true, note: "Leaf capture loss under full leaf and full canopy; leaves hold 0.1–50 MP/cm² (Leonard 2023)"}
+  washout_a: {value: 0.5, unit: 1/h, assumption: true, note: "Λ = a·R^b; GEOS-Chem form (Jung et al. 2023) scaled to coarse particles: 1 mm/h rain removes ≈40% in one hour"}
+  washout_b: {value: 0.61, unit: "-", source: "Jung et al. 2023 (exponent of the GEOS-Chem default 0.00106·R^0.61)"}
+  wet_threshold_mm: {value: 0.1, unit: mm/h, assumption: true, note: "Hourly precipitation above which the surface counts as wet"}
+  wet_decay_h: {value: 6, unit: h, assumption: true, note: "e-folding time for the road surface to dry and the washed-out background to recover after rain → lagged effect"}
+  wet_suppression: {value: 0.6, unit: fraction, assumption: true, note: "Reduction of local resuspension on a wet surface"}
+  water_surface_factor: {value: 0.8, unit: fraction, assumption: true, note: "A water surface is not a resuspension source; local contribution ×0.8"}
+  process_sigma: {value: 0.25, unit: "-", assumption: true, note: "Log-normal process noise (mean-preserving)"}
+  dry_deposition_velocity: {value: 10, unit: m/h, source: "Kyriakoudes & Turner 2023: net deposition velocity 7–180 m/h; lower end of the range (for consistency with the urban flux of 474 ± 349 MP/m²/day, Nafea 2025)", note: "Dry deposition flux = v_d × C"}
+  wet_column_height: {value: 20, unit: m, assumption: true, note: "Effective air column removed by wet scavenging; chosen not to exceed 260 MP/m² in 30 min (Abbasi 2021)"}
+  particle_diameter_um: {value: 50, unit: µm, assumption: true, note: "Equivalent spherical diameter for the µg/m³ conversion (typical size of the ≥10–20 µm regime)"}
+  particle_density: {value: 1.2, unit: g/cm³, assumption: true, note: "Representative density between PE 0.92 and PET 1.38, tyre rubber ≈1.2"}
+
+sensor:
+  flow_m3_per_h: {value: 0.48, unit: m³/h, assumption: true, note: "8 L/min active sampler (typical low flow for ≥10 µm filter collection)"}
+  recovery: {value: 0.8, unit: fraction, assumption: true, note: "Filter collection + counting efficiency"}
+  blank_mean: {value: 0.5, unit: particles/sample, assumption: true, note: "Laboratory/field blank contamination"}
+  lod_sigma: {value: 3, unit: "-", assumption: true, note: "LOD = blank mean + 3·√blank (Poisson)"}
+
+pond:
+  capacity_m3: {value: 120000, unit: m³, source: "İTÜ Pond press information: 120,000 t of water storage (search summary; AA 2019 / Denizcilik Dergisi)"}
+  area_m2: {value: 32100, unit: m², assumption: true, note: "Georeferenced area of the pond polygon in the user's photograph (±15%)"}
+  catchment_m2: {value: 200000, unit: m², assumption: true, note: "Upper catchment of the Sera stream + surrounding slopes (not measured)"}
+  runoff_coefficient: {value: 0.3, unit: fraction, assumption: true, note: "Runoff coefficient of a mixed forest + road catchment"}
+  runoff_mp_per_l: {value: 10, unit: MP/L, assumption: true, note: "Microplastic concentration in urban stormwater runoff (literature: 1 to 1000s MP/L)"}
+  runoff_lag_h: {value: 3, unit: h, assumption: true, note: "Delay for stream/surface runoff to reach the pond after rain"}
+  settling_m_per_day: {value: 5, unit: m/day, assumption: true, note: "Net settling velocity in the water column (mix of fibres and particles)"}
+  outflow_m3_per_year: {value: 90000, unit: m³/year, source: "The campus's annual irrigation demand of ≈90,000 t is supplied from the pond (press information)"}
+
+video:
+  weeks: {value: [["2025-05-12", "2025-05-18"], ["2025-12-01", "2025-12-07"]], unit: date, assumption: true, note: "Presentation video scenes: spring (full leaf, lecture week, 3 rainy days) and winter (leafless, large rain event)"}
+  fps: {value: 6, unit: frames/s, assumption: true, note: "Each frame is one 4-hour block → one week ≈7 s"}
+  card_seconds: {value: {title: 3.0, scene: 1.5, outro: 3.0}, unit: s, assumption: true, note: "Duration of the title, scene and closing cards"}
+  tile_zoom: {value: 16, unit: "-", source: "OpenStreetMap standard tile scheme (z=16 ≈ 1.8 m/pixel at this latitude)"}
+  tile_url: {value: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", unit: url, source: "OSM Tile Usage Policy — cached locally, low volume, attribution required (© OpenStreetMap contributors)"}
+  bbox: {value: {south: 41.0975, north: 41.1110, west: 29.0120, east: 29.0385}, unit: deg, assumption: true, note: "Map box covering the 9 points and the campus boundary"}
+  mp_color_range: {value: [1.0, 8.0], unit: MP/m³, assumption: true, note: "Colour scale range (≥10–20 µm regime); values outside are clipped to the ends"}
+  size: {value: [1920, 1080], unit: px, assumption: true, note: "Full HD for presentations"}
+
+flow3d:
+  dem_grid: {value: [48, 30], unit: points (east × north), assumption: true, note: "DEM sampling grid over video.bbox (≈55 m spacing; source DEM 90 m)"}
+  dem_api: {value: "https://api.open-meteo.com/v1/elevation", unit: url, source: "Open-Meteo Elevation API (Copernicus DEM GLO-90); at most 100 points per request"}
+  dem_batch: {value: 100, unit: points, source: "Open-Meteo Elevation API limit"}
+  vertical_exaggeration: {value: 2.0, unit: "-", assumption: true, note: "Vertical exaggeration in the visualisation (terrain and flow heights)"}
+  levels_m: {value: [5, 15, 30, 50, 80, 120, 170, 240], unit: m (above ground), assumption: true, note: "Levels of the terrain-following 3-D wind field"}
+  z0_m: {value: {open: 0.3, canopy: 1.0}, unit: m, source: "Typical roughness lengths: urban/open ≈0.3 m, forest/canopy ≈1 m (Wieringa 1993 classification)", note: "Logarithmic wind profile"}
+  ridge_speedup: {value: 0.35, unit: "-", assumption: true, note: "Speed-up on ridges: 1 + a·(h − h_mean)/σ_h, clipped to [0.6, 1.6] (simplification of Jackson–Hunt hill speed-up)"}
+  terrain_decay_m: {value: 60, unit: m, assumption: true, note: "e-folding height of the terrain-following effect (slope deflection and vertical velocity)"}
+  particles_per_mp: {value: 60, unit: particles / (MP/m³ · block), assumption: true, note: "Visual particle release proportional to the block concentration of the point"}
+  particle_release_height_m: {value: 3, unit: m, assumption: true, note: "Release height (above ground)"}
+  turbulence_ms: {value: 0.6, unit: m/s, assumption: true, note: "Random-walk turbulence velocity (visual spread)"}
+  settling_ms: {value: 0.05, unit: m/s, assumption: true, note: "Order of the settling velocity of ≥10–20 µm particles (Stokes, 50 µm, ρ≈1.2 g/cm³ ≈ 0.09 m/s); 0.05 for the visual"}
+  rain_settling_factor: {value: 6.0, unit: "-", assumption: true, note: "Faster settling/washout during rain (wet deposition)"}
+  time_compression_s: {value: 40, unit: s (real) / sub-frame, assumption: true, note: "Visual time compression: in each sub-frame particles travel a 40 s wind path (4-hour block = 1 frame group)"}
+  frames_per_block: {value: 12, unit: frames, assumption: true, note: "Number of sub-frames per 4-hour block; wind and concentration change linearly between blocks"}
+  fps: {value: 24, unit: frames/s, assumption: true, note: "Video frame rate"}
+  particle_lifetime_frames: {value: 60, unit: frames, assumption: true, note: "Visual particle lifetime"}
+  streamline_seeds: {value: [7, 5], unit: points, assumption: true, note: "Streamline seed grid (east × north), 30 m AGL"}
+  dem_delay_s: {value: 2.0, unit: s, assumption: true, note: "Wait between Elevation API requests (429 limit)"}
+  dem_retry_wait_s: {value: 30, unit: s, assumption: true, note: "Wait after HTTP 429; at most dem_retries times"}
+  dem_retries: {value: 6, unit: times, assumption: true, note: "Number of 429 retries"}
+  turbulence_vertical_ms: {value: 0.2, unit: m/s, assumption: true, note: "Vertical turbulence σw ≈ 1.25·u* (order of surface-layer similarity theory, u* ≈ 0.15–0.2 m/s); smaller than horizontal"}
+
+# ---------------------------------------------------------------------------------------------
+# Field model of the scenario interface (twin/layers.py, twin/field.py). Equations and validation: PARAMETERS.md
+# ---------------------------------------------------------------------------------------------
+field:
+  grid_cell_m: {value: 25, unit: m, assumption: true, note: "User decision: campus-wide ≈25 m grid (over video.bbox)"}
+  receptor_height_m: {value: 3.0, unit: m, assumption: true, note: "Air-inlet height of the device (the local wind ratio is computed at this height)"}
+  default_block: {value: "2025-05-14T08:00", unit: local time, assumption: true, note: "2025 block loaded when the interface opens and by 'Reset to default' (spring, lecture day, leafed, dry)"}
+  extra_meteo_variables:
+    value: [shortwave_radiation, cloud_cover, cloud_cover_low]
+    unit: "-"
+    source: "Open-Meteo Historical Weather API (ERA5), inputs to the stability class"
+  tyre:
+    ef_tsp_pc_g_km: {value: 0.0107, unit: g/km/vehicle, source: "EMEP/EEA 2023 1.A.3.b.vi Table 3-4: passenger car ICE medium tyre TSP (uncertainty 0.0067–0.0162)"}
+    pm10_fraction: {value: 0.6, unit: fraction, source: "EMEP/EEA 2023 Table 3-5: PM10 mass fraction of tyre-wear TSP 0.600"}
+    hdv_lcf: {value: {a: 1.41, b: 1.38}, unit: "-", source: "EMEP/EEA 2023 equation 4: LCF_T = 1.41 + 1.38·LF"}
+    oneway_share: {value: 0.5, unit: fraction, assumption: true, note: "Share of the two-way flow carried by a one-way (oneway=yes) carriageway (each direction of a divided road carries half)"}
+    hdv_axles: {value: 2, unit: axles, assumption: true, note: "Typical axle count of urban buses/vans; EMEP equation 3: EF_HDV = N_axle/2 · LCF · EF_PC"}
+    hdv_load_factor: {value: 0.5, unit: fraction, assumption: true, note: "Half-loaded heavy vehicle (EMEP LF 0–1)"}
+    hdv_share: {value: 0.05, unit: fraction, assumption: true, note: "Heavy-vehicle share on Büyükdere Ave. (no count; the İBB data only has speed/vehicle count)"}
+    speed_factor:
+      value: {v_low_kmh: 40, v_high_kmh: 90, s_low: 1.39, slope: -0.00974, intercept: 1.78, s_high: 0.902}
+      unit: "-"
+      source: "EMEP/EEA 2023 equation 5: V<40 → 1.39; 40–90 → −0.00974·V+1.78; V>90 → 0.902 (V is the mean trip speed)"
+    main_road_share_by_class:
+      value: {motorway: 1.5, trunk: 1.2, primary: 1.0, secondary: 0.5, tertiary: 0.25, unclassified: 0.05, residential: 0.03, living_street: 0.01, primary_link: 0.15, secondary_link: 0.1, tertiary_link: 0.05, service: 0.01}
+      unit: fraction (relative to the main-road flow)
+      assumption: true
+      note: "Flow on off-campus roads = class share × main-road flow; ×0.5 on one-way roads. No counts; ordinal estimate from the OSM road-class hierarchy"
+  campus_traffic:
+    trip_km: {value: 1.0, unit: km/vehicle, assumption: true, note: "Mean on-campus distance of a vehicle entering the campus (gate to car park)"}
+    speed_kmh: {value: 20, unit: km/h, assumption: true, note: "Mean on-campus speed (speed bumps, many pedestrians); EMEP S_T(V<40) = 1.39"}
+  stop_go:
+    radius_m: {value: 50, unit: m, assumption: true, note: "Acceleration–braking zone around traffic signals, stop/give-way signs, bus stops and speed bumps"}
+    multiplier: {value: 1.6, unit: "-", assumption: true, note: "Tyre-wear multiplier in the stop-and-go zone. Upper bound: Stalnaker 1996 — 63% of urban-driving wear occurs on 5% of the distance → zone/mean ≤ 0.63/0.05 = 12.6; EMEP text: highest near junctions. Slider 1–5"}
+  resuspension:
+    k_pm30_g_vkt: {value: 3.23, unit: g/vehicle-km, source: "US EPA AP-42 13.2.1 (01/2011) Table 13.2.1-1, PM-30 k"}
+    k_pm10_g_vkt: {value: 0.62, unit: g/vehicle-km, source: "US EPA AP-42 13.2.1 (01/2011) Table 13.2.1-1, PM-10 k"}
+    exponent_sl: {value: 0.91, unit: "-", source: "US EPA AP-42 13.2.1 equation 1: E = k·sL^0.91·W^1.02"}
+    exponent_w: {value: 1.02, unit: "-", source: "US EPA AP-42 13.2.1 equation 1"}
+    silt_loading_g_m2: {value: {main: 0.03, campus: 0.6}, unit: g/m², source: "US EPA AP-42 Table 13.2.1-2 ubiquitous baseline: >10,000 ADT 0.03; <500 ADT 0.6"}
+    fleet_weight_t: {value: 2.2, unit: t, assumption: true, note: "Mean fleet weight (AP-42 example: 99% 2 t + 1% 20 t → 2.2 t)"}
+    mp_mass_fraction: {value: 0.005, unit: fraction, assumption: true, note: "Microplastic mass fraction of the ≥10 µm part of road dust (excluding tyre particles; road-dust MP content spans a wide range in the literature)"}
+    wet_threshold_mm: {value: 0.254, unit: mm/h, source: "US EPA AP-42 13.2.1: measurable precipitation ≥0.254 mm (0.01 in)"}
+    buildup_ref_days: {value: 7, unit: days, assumption: true, note: "Number of dry days the AP-42 baseline silt loading corresponds to"}
+    buildup_exponent: {value: 0.2, unit: "-", assumption: true, note: "Egodawatta 2007: power-law build-up B = a·D^b; the value of b could not be verified for this study → 0.2 (concave, approaches saturation in ≈2 weeks)"}
+    buildup_min_days: {value: 0.25, unit: days, assumption: true, note: "Residual load floor right after rain (prevents the load from dropping to zero at D=0)"}
+    washoff_k: {value: 0.0008, unit: 1/(mm/h·min), assumption: true, note: "Egodawatta 2007 wash-off: F_w = C_F·(1 − e^(−k·I·t)); the order of k in the source is ≈8×10⁻⁴, its units could not be verified"}
+    capacity_factor: {value: {knee_mmh: 40, max: 0.5}, unit: "-", source: "Egodawatta 2007: C_F rises linearly 0→0.5 with rain intensity up to 40 mm/h; ≈0.5 for 40–90 mm/h"}
+    rain_block_min: {value: 240, unit: min, assumption: true, note: "Rain is assumed to last the whole block (4 h)"}
+  dispersion:
+    briggs_urban:
+      value:
+        sigma_y: {A: [0.32, 0.0004, -0.5], B: [0.32, 0.0004, -0.5], C: [0.22, 0.0004, -0.5], D: [0.16, 0.0004, -0.5], E: [0.11, 0.0004, -0.5], F: [0.11, 0.0004, -0.5]}
+        sigma_z: {A: [0.24, 0.001, 0.5], B: [0.24, 0.001, 0.5], C: [0.20, 0.0, 0.0], D: [0.14, 0.0003, -0.5], E: [0.08, 0.0015, -0.5], F: [0.08, 0.0015, -0.5]}
+      unit: "σ = a·x·(1 + b·x)^c, x in metres"
+      source: "Briggs 1973 urban dispersion coefficients, US EPA ISC3 User's Guide Vol. II (EPA-454/B-95-003b) Table 1-4"
+    sigma_y0_m: {value: 5.0, unit: m, assumption: true, note: "Initial horizontal spread from the road width"}
+    sigma_z0_m: {value: 1.6, unit: m, assumption: true, note: "Initial vertical spread from vehicle wakes: 1.7 × vehicle height (2 m) / 2.15 (order of the EPA haul-road approach)"}
+    wind_min_ms: {value: 1.0, unit: m/s, assumption: true, note: "Calm-wind lower bound of the Gaussian model (ISC3 convention of a 1 m/s lower bound)"}
+    kernel_max_m: {value: 3000, unit: m, assumption: true, note: "Kernel range (larger than the ≈2.7 km grid diagonal)"}
+    kernel_subsamples: {value: 4, unit: points/side, assumption: true, note: "Sub-sampling for the cell average (including the source cell itself)"}
+    depletion_step_m: {value: 1.0, unit: m, assumption: true, note: "Numerical step of the dry-depletion integral"}
+    air_viscosity: {value: 1.789e-5, unit: Pa·s, source: "ISO 2533:1975 standard atmosphere, dynamic viscosity at 15 °C"}
+    gravity: {value: 9.80665, unit: m/s², source: "Standard acceleration of gravity (CGPM 1901, ISO 80000-3)"}
+    depletion_form: {value: "exp(−√(2/π)·(v_s/U)·∫dx/σz)", unit: "-", source: "Source-depletion method for a ground-level source: Van der Hoven 1968; US EPA ISC3 Vol. II dry depletion"}
+  stability:
+    wind_bin_centers_ms: {value: [1.0, 2.5, 4.0, 5.5, 7.0], unit: m/s, assumption: true, note: "Wind-bin centres for the fractional class (<2, 2–3, 3–5, 5–6, ≥6). The table is discrete, so its bin edges cause artificial jumps; the class index (A=0 … F=5) is interpolated linearly between the centres and equals the table value at the centres"}
+    solar_bin_centers_w_m2: {value: [962.5, 800, 425, 87.5], unit: W/m², assumption: true, note: "Radiation-bin centres for the fractional class (≥925, 925–675, 675–175, <175). Between 0 and 87.5 W/m² the night and day indices are blended linearly (dawn/dusk)"}
+    cloud_centers_pct: {value: [25, 75], unit: "%", assumption: true, note: "Centres of the night clear (≤3/8) and overcast (≥4/8) rows; linear interpolation in between"}
+    solar_bins_w_m2: {value: [925, 675, 175], unit: W/m², source: "US EPA 2000 Meteorological Monitoring Guidance (EPA-454/R-99-005) Table 6-7, SRDT daytime"}
+    wind_bins_ms: {value: [2, 3, 5, 6], unit: m/s, source: "US EPA 2000 (EPA-454/R-99-005) Table 6-7; Pasquill–Turner wind classes"}
+    day_table:
+      value: [[A, A, B, D], [A, B, C, D], [B, B, C, D], [C, C, D, D], [C, D, D, D]]
+      unit: "rows: wind <2, 2–3, 3–5, 5–6, ≥6; columns: radiation ≥925, 925–675, 675–175, <175"
+      source: "US EPA 2000 (EPA-454/R-99-005) Table 6-7 SRDT daytime"
+    night_table:
+      value: {overcast: [F, E, D, D, D], clear: [F, F, E, D, D]}
+      unit: "wind <2, 2–3, 3–5, 5–6, >6"
+      source: "Pasquill 1961 / Turner 1964 night classes: thin overcast or ≥4/8 low cloud; ≤3/8 cloud"
+      note: "The classic table leaves <2 m/s at night empty → F (common practice). Some printings give C for overcast nights >6 m/s; the classic Pasquill D is used. The overcast row uses total cloud cover ≥50% (no low-cloud distinction; cloud_cover_low is only archived)"
+    overcast_threshold_pct: {value: 50, unit: "%", source: "4/8 okta = 50% cloud cover (Pasquill–Turner class definition)"}
+  morphology:
+    window_m: {value: 125, unit: m, assumption: true, note: "Local neighbourhood window for λp, λf and H (5×5 cells)"}
+    macdonald: {value: {alpha: 4.43, beta: 1.0, drag: 1.2}, unit: "-", source: "Macdonald et al. 1998 (Atmos. Environ. 32:1857): staggered array α = 4.43, β = 1.0, C_D = 1.2 (the CERC ADMS P34/01B summary gives C_D ≈ 1); d/H = 1 + (λp−1)·α^(−λp); z0/H = (1−d/H)·exp{−[0.5·β·C_D·λf/κ²·(1−d/H)]^(−0.5)}"}
+    von_karman: {value: 0.4, unit: "-", source: "von Kármán constant"}
+    canopy_attenuation: {value: 10.0, unit: "-", source: "Macdonald 2000 (Boundary-Layer Meteorol. 97:25–45): exponential in-canopy profile U(z) = U_H·exp(a·(z/H − 1)); a ≈ 10·λf for cube arrays (as summarised in HARMO-11 paper Op300; the primary paper could not be accessed)", note: "U_H from the log profile with the Macdonald 1998 d and z0; in sparse building cover the local wind cannot exceed the open-ground log profile"}
+    blending_height_m: {value: 60, unit: m, assumption: true, note: "Blending height at which the open-terrain and urban profiles match (≈2–5 H)"}
+    lambda_p_max: {value: 0.8, unit: fraction, assumption: true, note: "Upper bound of λp for the density-scale slider"}
+    shelter_max: {value: 4.0, unit: "-", assumption: true, note: "Upper bound of the concentration increase from local wind reduction (the Gaussian model is invalid at very low wind)"}
+    min_ratio: {value: 0.1, unit: "-", assumption: true, note: "Lower bound of the local/open wind ratio"}
+  people:
+    outdoor_fraction: {value: 0.1, unit: fraction, assumption: true, note: "Share of the campus population outdoors (on paths and squares) at any time"}
+    emission_mp_s: {value: 30, unit: MP/s/person, assumption: true, note: "≥10 µm fibre/particle emission per person outdoors (clothing + shoes + raised dust); scaled to the same order as the library contribution of the point model"}
+    blob_radius_m: {value: 80, unit: m, assumption: true, note: "Radius over which the point people coefficients (params points.coef_people) are spread on the grid"}
+  pond:
+    whitecap: {value: {a: 3.84e-6, b: 3.41}, unit: "W = a·U10^b", source: "Monahan & O'Muircheartaigh 1980 (J. Phys. Oceanogr. 10:2094): W = 3.84×10⁻⁶·U10^3.41"}
+    eject_velocity_m_s: {value: 2.0e-6, unit: m³ water/(m² whitecap·s), assumption: true, note: "Volume flux of water ejected by bursting bubbles per whitecap area (order of sea spray); fetch-limited on small ponds"}
+    rain_splash_m_per_mm: {value: 1.0e-6, unit: m³ water/(m²·mm), assumption: true, note: "Water volume ejected into the air by raindrop impact"}
+    enrichment: {value: 10, unit: "-", assumption: true, note: "MP enrichment in the surface microlayer (bubbles scavenge the surface)"}
+    water_mp_per_l_default: {value: 0.08, unit: MP/L, assumption: true, note: "Order of the 2025 pond mass-balance mean (pond_water); the block value is used once data are loaded"}
+    flux_scale: {value: 1.0, unit: "-", assumption: true, note: "Slider: multiplier of the pond flux coefficient (0–1000, sensitivity)"}
+  pollen:
+    cams_variables:
+      value: [alder_pollen, birch_pollen, grass_pollen, mugwort_pollen, olive_pollen, ragweed_pollen]
+      unit: grains/m³
+      source: "CAMS European air quality forecast, Open-Meteo Air Quality API (air-quality-api.open-meteo.com)"
+    false_positive_rate: {value: 0.01, unit: fraction, assumption: true, note: "Rate at which natural organics (pollen) are mistaken for MP in Nile Red staining; reported qualitatively, no rate in the literature"}
+  sliders:
+    value:
+      wind_ms: [0.0, 10.0, 0.1]
+      wind_dir_deg: [0, 360, 1]
+      solar_w_m2: [0, 1000, 10]
+      cloud_pct: [0, 100, 5]
+      precip_mm_h: [0.0, 20.0, 0.1]
+      rh_pct: [10, 100, 1]
+      temp_c: [-5, 40, 0.5]
+      main_traffic_veh_h: [0, 8000, 50]
+      speed_kmh: [10, 100, 1]
+      stop_go: [1.0, 5.0, 0.1]
+      population: [0, 20000, 100]
+      campus_vehicles_veh_h: [0, 2000, 10]
+      dry_days: [0, 60, 0.5]
+      density_scale: [0.5, 2.0, 0.05]
+      pond_water_mp_l: [0.0, 10.0, 0.01]
+      pond_flux_scale: [0, 1000, 1]
+      pollen_m3: [0, 1200, 1]
+      false_positive_rate: [0.0, 0.1, 0.001]
+      leaf_index: [0.0, 1.0, 0.05]
+    unit: "[min, max, step]"
+    assumption: true
+    note: "Slider ranges cover the observed range of the 2025 block inputs (wind 0.16–8.5 m/s, RH 16–100%, campus vehicles ≤1086 vehicles/h, pollen ≤594 grains/m³) and literature upper bounds; if there is no rain record before 2025, dry days = slider maximum"
