@@ -56,6 +56,8 @@ def _get_json(url: str):
     """GET and parse JSON, retrying transient failures (network, timeouts, truncated bodies, 5xx, a text page
     instead of JSON). Client errors (4xx) are not retried."""
     attempts = params.get("ml.request_attempts")
+    if attempts < 1:
+        raise ValueError("ml.request_attempts must be at least 1")
     for i in range(attempts):
         try:
             return json.loads(_get(url))

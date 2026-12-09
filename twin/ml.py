@@ -186,7 +186,9 @@ def pd_curve(model, X: pd.DataFrame, feature: str, grid: np.ndarray) -> np.ndarr
 
 
 def direction_weights() -> tuple[np.ndarray, np.ndarray]:
-    """Bin centres (deg, meteorological 'from') and frequencies of the observed test-year ERA5 wind direction."""
+    """Bin centres (deg, meteorological 'from') and frequencies of the observed test-year ERA5 wind direction.
+    All test-year hours are used; the partial-dependence sample uses test hours with a target value, a
+    negligible difference in the direction distribution."""
     n = params.get("ml.phys_direction_bins")
     era = ml_data.load_era5()
     d = era.loc[era.index.year == params.get("ml.test_year"), "wind_direction_10m"].to_numpy() % FULL_TURN_DEG

@@ -134,6 +134,11 @@ def test_card_metric_table_matches_metrics():
     assert share == {46} and "46% of the test hours" in card
 
 
+def test_report_is_generated_from_metrics():
+    m = json.loads((ml.RESULTS / "metrics.json").read_text())
+    assert ml._report(m["targets"], m["physical_response"]) == (ml.RESULTS / "report.md").read_text(encoding="utf-8")
+
+
 def test_card_comparison_matches_report():
     """The §3 table is copied from report.md, and the prose quotes the same numbers."""
     report = (ml.RESULTS / "report.md").read_text(encoding="utf-8")
